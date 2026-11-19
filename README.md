@@ -8,3 +8,10 @@
 
 3. Train the robust deepfake detector
      - Create new binary classifier that the attack on step 2 fail on
+
+
+Task Week 1 (19/11/2026 - 22/11/2026):
+
+- Define the main technologies used for the project / Analise deepfake classification technology
+- Analise the Data
+- Start the basic model training (making a V1)
