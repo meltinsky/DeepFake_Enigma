@@ -1,0 +1,26 @@
+
+# Dataset downloading
+kagglehub
+
+# Deep Learning
+torch
+torchvision
+timm    
+
+# Data processing
+numpy
+pandas
+Pillow
+opencv-python
+scikit-learn
+
+# Visualization
+matplotlib
+seaborn
+
+# Progress and utilities
+tqdm
+PyYAML
+
+# Evaluation
+scikit-learn
