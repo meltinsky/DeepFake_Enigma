@@ -3,6 +3,10 @@ Shared code for model-based attack generation (FGSM, PGD) and evaluation.
 
 Images are always unnormalized floats in [0, 1]. Normalization is applied
 inside get_logits() with the exact mean/std of the baseline model.
+
+Single-logit models (sigmoid + BCE) are wrapped so they return [0, z]; softmax
+cross-entropy on [0, z] equals BCE-with-logits on z, so the attacks in
+attack_methods.py work unchanged.
 """
 
 import csv
@@ -100,6 +104,12 @@ def arch_description(args):
     return args.model
 
 
+def head_description(args):
+    if args.num_classes == 1:
+        return "single logit (sigmoid/BCE), wrapped as [0, z]"
+    return f"{args.num_classes} logits (cross-entropy)"
+
+
 # =========================================================
 # CLI ARGUMENTS AND YAML CONFIG
 # =========================================================
@@ -115,7 +125,10 @@ def add_model_arguments(parser):
     parser.add_argument("--model-tag", default=None)
     parser.add_argument("--vit-source", choices=["timm", "torchvision"], default=None)
     parser.add_argument("--vit-name", default=None)
-    parser.add_argument("--num-classes", type=int, default=None)
+    parser.add_argument("--num-classes", type=int, default=None,
+                        help="1 = single logit (sigmoid/BCE), 2 = two logits (cross-entropy).")
+    parser.add_argument("--head-dropout", type=float, default=None,
+                        help="resnet50 only: head = Sequential(Dropout(p), Linear). Omit for a plain Linear.")
     parser.add_argument("--class-order", nargs=2, default=None,
                         choices=CLASS_NAMES, metavar=("CLASS0", "CLASS1"))
     parser.add_argument("--norm", choices=list(NORM_PRESETS), default=None)
@@ -128,7 +141,7 @@ def add_model_arguments(parser):
 
 CONFIG_KEYS = (
     "checkpoint", "model_tag", "vit_source", "vit_name", "num_classes",
-    "class_order", "norm", "image_size", "interpolation",
+    "head_dropout", "class_order", "norm", "image_size", "interpolation",
 )
 
 MODEL_BUILTIN_DEFAULTS = {
@@ -188,6 +201,14 @@ def resolve_model_config(args):
         raise ValueError(f"vit_source and vit_name must be set under {where}.")
 
     args.num_classes = int(args.num_classes)
+    if args.num_classes < 1:
+        raise ValueError(f"num_classes must be at least 1 ({where}).")
+
+    if args.head_dropout is not None:
+        if args.model != "resnet50":
+            raise ValueError(f"head_dropout is only supported for resnet50 ({where}).")
+        args.head_dropout = float(args.head_dropout)
+
     args.image_size = int(args.image_size)
 
 
@@ -204,15 +225,44 @@ def add_generation_arguments(parser):
 
 
 # =========================================================
-# MODEL LOADING
+# MODEL BUILDING AND LOADING
 # =========================================================
+
+class SingleLogitAdapter(nn.Module):
+    """
+    Wrap a one-logit binary model (sigmoid / BCE) so it returns two logits [0, z].
+
+    Softmax cross-entropy on [0, z] is identical to BCE-with-logits on z (same
+    loss, same gradient), and argmax([0, z]) == (sigmoid(z) >= 0.5) except for
+    the exact tie z == 0. Label 1 is the positive class (here: real).
+    """
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, x):
+        z = self.model(x)
+        if z.ndim == 1:
+            z = z.unsqueeze(1)
+        return torch.cat([torch.zeros_like(z), z], dim=1)
+
 
 def build_model(args):
     import torchvision
 
     if args.model == "resnet50":
         model = torchvision.models.resnet50(weights=None)
-        model.fc = nn.Linear(model.fc.in_features, args.num_classes)
+        in_features = model.fc.in_features
+        head_dropout = getattr(args, "head_dropout", None)
+
+        if head_dropout is None:
+            model.fc = nn.Linear(in_features, args.num_classes)
+        else:
+            model.fc = nn.Sequential(
+                nn.Dropout(p=float(head_dropout)),
+                nn.Linear(in_features, args.num_classes),
+            )
         return model
 
     if args.vit_source is None or args.vit_name is None:
@@ -263,7 +313,7 @@ def _extract_state(obj):
 
 
 def load_model(args, device):
-    """Returns (model in eval mode, sha256 of the checkpoint file)."""
+    """Returns (model in eval mode returning [B, C>=2] logits, sha256 of the checkpoint file)."""
     path = args.checkpoint.resolve()
     if not path.exists():
         raise FileNotFoundError(f"Checkpoint not found: {path}")
@@ -279,8 +329,12 @@ def load_model(args, device):
         except RuntimeError as exc:
             raise RuntimeError(
                 "Checkpoint does not match the architecture built from "
-                f"--model/--vit-source/--vit-name/--num-classes: {exc}"
+                "model/vit_source/vit_name/num_classes/head_dropout "
+                f"in the config: {exc}"
             ) from exc
+
+    if args.num_classes == 1:
+        model = SingleLogitAdapter(model)
 
     model.to(device).eval()
     for p in model.parameters():
@@ -483,6 +537,7 @@ def run_generation(attack_name, args, param_sets, attack_fn):
     print(f"{attack_name} GENERATION")
     print("=" * 70)
     print(f"Model:      {arch_description(args)} (tag: {model_tag})")
+    print(f"Head:       {head_description(args)}")
     print(f"Checkpoint: {args.checkpoint.resolve()}")
     print(f"SHA-256:    {ckpt_sha[:16]}...")
     print(f"Device:     {device}")
@@ -507,6 +562,7 @@ def run_generation(attack_name, args, param_sets, attack_fn):
                 "arch": arch_description(args),
                 "checkpoint_sha256": ckpt_sha,
                 "num_classes": args.num_classes,
+                "head_dropout": args.head_dropout,
                 "image_size": args.image_size,
                 "interpolation": args.interpolation,
                 "norm": normalization,

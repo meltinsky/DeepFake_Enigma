@@ -3,15 +3,15 @@
 # Paths: absolute, or relative to the project root.
 # On Windows use forward slashes or single quotes (backslashes break double-quoted YAML).
 # Command-line flags (--checkpoint, --norm, ...) override anything written here.
-#
-# Fill in the null values once you receive the models.
 
 models:
   resnet50:
-    checkpoint: null              # e.g. Models/resnet50_best.pt
+    # Copy best_resnet_deepfake.pth (saved by run_training) to this location.
+    checkpoint: Models/best_resnet_deepfake.pth
     model_tag: resnet50           # name used in output folders
-    num_classes: 2
-    class_order: [fake, real]     # label 0, label 1
+    num_classes: 1                # 1 = single logit + sigmoid/BCE (your training script); 2 = two logits + cross-entropy
+    head_dropout: 0.3             # fc = Sequential(Dropout(p), Linear(2048, num_classes)); null = plain Linear
+    class_order: [fake, real]     # label 0, label 1 (ImageFolder: fake=0, real=1)
     norm: imagenet                # imagenet | half  (must match training)
     image_size: 224
     interpolation: bilinear       # bilinear | bicubic (must match training)
@@ -21,7 +21,7 @@ models:
     model_tag: vit
     vit_source: null              # timm | torchvision
     vit_name: null                # timm model name, or torchvision builder (e.g. vit_b_16)
-    num_classes: 2
+    num_classes: 1                # CONFIRM against the ViT training script (1 or 2)
     class_order: [fake, real]
     norm: imagenet                # timm ViTs often use "half" (mean=std=0.5)
     image_size: 224
