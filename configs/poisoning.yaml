@@ -1,0 +1,19 @@
+# Training-time poisoning (kept completely separate from corrupted and adversarial data).
+# Command-line flags (--rates, --seed) override these values. Defaults are conservative starting
+# values. Each rate is written to its own folder; changing a value never overwrites earlier outputs
+# (a changed setting for an existing folder is refused unless --overwrite is given).
+
+seed: 42
+
+label_flipping:
+  rates: [5, 10, 20, 30]         # % of EACH class's training images moved to the opposite class
+                                 # (nested: the 5 % images are also part of the 10 % set, and so on)
+
+backdoor:
+  # Train on these sets with --horizontal-flip 0 --color-jitter 0: a flip moves the fixed trigger to the
+  # other corner and jitter alters its colour, which would dilute the attack.
+  rates: [1, 5, 10]              # % of the whole training set poisoned (taken from the non-target class)
+  target_class: real             # poisoned images are relabelled to this class
+  patch_size: 4                  # trigger: patch_size x patch_size square
+  position: bottom_right         # bottom_right | bottom_left | top_right | top_left
+  color: 255                     # gray level of the patch (255 = white)

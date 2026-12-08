@@ -3,24 +3,18 @@
 kagglehub
 
 # Deep Learning
-torch
-torchvision
-timm    
+torch>=1.13
+torchvision>=0.13
 
 # Data processing
 numpy
-pandas
-Pillow
+Pillow>=9.1
 opencv-python
 scikit-learn
 
 # Visualization
-matplotlib
-seaborn
+matplotlib>=3.5
 
 # Progress and utilities
 tqdm
 PyYAML
-
-# Evaluation
-scikit-learn

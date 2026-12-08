@@ -1,28 +1,18 @@
+"""
+Download the RVF10K dataset from Kaggle into Data/Raw_dat.
 
-import os
+Run:
+    python -m scripts.download_dataset
+"""
+
 import shutil
-from pathlib import Path
 
 import kagglehub
 
-
-# ============================================================
-# CONFIGURATION
-# ============================================================
+from src.utils.paths import DATA_ROOT, DATASET_ROOT, RAW_DATA_DIR
 
 DATASET_ID = "sachchitkunichetty/rvf10k"
 
-# Project root (directory where this script is located)
-PROJECT_ROOT = Path(__file__).resolve().parent
-
-# Destination
-DATA_ROOT = PROJECT_ROOT / "Data"
-RAW_DATA_DIR = DATA_ROOT / "Raw_dat"
-
-
-# ============================================================
-# DOWNLOAD DATASET
-# ============================================================
 
 def download_dataset():
 
@@ -30,7 +20,6 @@ def download_dataset():
     print("RVF10K DATASET DOWNLOAD")
     print("=" * 65)
 
-    # Create Data directory
     DATA_ROOT.mkdir(parents=True, exist_ok=True)
 
     # Check whether dataset already exists
@@ -42,7 +31,6 @@ def download_dataset():
 
         return
 
-    # Download from Kaggle
     print("\nDownloading dataset from Kaggle...")
     print(f"Dataset: {DATASET_ID}")
 
@@ -50,10 +38,8 @@ def download_dataset():
 
     print(f"\nDownloaded to cache: {downloaded_path}")
 
-    # Create destination directory
     RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Copy downloaded dataset into project
     print("\nCopying dataset into project...")
 
     shutil.copytree(
@@ -68,16 +54,17 @@ def download_dataset():
 
     print(f"\nDataset location: {RAW_DATA_DIR}")
 
-    # Display downloaded contents
     print("\nDataset contents:")
 
     for item in RAW_DATA_DIR.iterdir():
         print(f"  {'[DIR]' if item.is_dir() else '[FILE]'} {item.name}")
 
+    missing = [f"{s}/{c}" for s in ("train", "valid") for c in ("fake", "real")
+               if not (DATASET_ROOT / s / c).is_dir()]
+    if missing:
+        print(f"\n[WARNING] Expected folders not found under {DATASET_ROOT}: {missing}")
+        print("The code expects Data/Raw_dat/rvf10k/{train,valid}/{fake,real}; move the folders if they are nested.")
 
-# ============================================================
-# MAIN
-# ============================================================
 
 if __name__ == "__main__":
     download_dataset()

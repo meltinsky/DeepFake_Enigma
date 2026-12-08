@@ -1,0 +1,54 @@
+# Training configuration: ViT-B/16 (torchvision). Same structure as resnet50.yaml.
+# TODO: tune lr and weight_decay: the values below are untuned starting values for fine-tuning a ViT.
+# Command-line flags override these values.
+
+model:
+  name: vit_b_16
+  pretrained: true              # ImageNet weights (torchvision ViT_B_16_Weights.DEFAULT)
+  freeze_backbone: false
+  num_classes: 1                # heads.head = Linear(768, num_classes)
+
+data:
+  train_root: Data/Raw_dat/rvf10k
+  image_size: 224               # torchvision vit_b_16 requires 224
+  interpolation: bilinear
+  norm: imagenet
+  batch_size: 32
+  num_workers: 4
+  horizontal_flip: 0.5
+  color_jitter: 0.1
+  limit_per_class: null
+
+train:
+  epochs: 10
+  seed: 42
+  loss: bce_with_logits
+  optimizer: adamw
+  lr: 5.0e-5
+  weight_decay: 1.0e-2
+  scheduler:
+    name: plateau
+    factor: 0.5
+    patience: 2
+  amp: false
+  early_stopping:
+    patience: null
+    min_delta: 0.0
+
+output:
+  model_dir: Models/vit_b_16
+  results_dir: results/training/vit_b_16
+
+# Defenses are off by default (baseline). See resnet50.yaml for the meaning of each value.
+defense:
+  gaussian_augmentation:
+    enabled: false
+    sigmas_255: [1, 2, 4, 8]
+    probability: 0.5
+  adversarial_training:
+    enabled: false
+    attack: pgd
+    epsilon_255: 4
+    step_size_255: 1
+    iterations: 5
+    adv_ratio: 0.5

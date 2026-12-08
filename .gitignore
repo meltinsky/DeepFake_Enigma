@@ -29,8 +29,8 @@ dist/
 # DATASETS
 # ============================================================
 
-Data/
-data/
+/Data/
+/data/
 datasets/
 
 # Raw, processed and poisoned data
@@ -51,9 +51,9 @@ Augmented_dat/
 *.h5
 *.pb
 
-checkpoints/
+/checkpoints/
 weights/
-models/
+/Models/
 
 # ============================================================
 # EXPERIMENT OUTPUTS
@@ -62,7 +62,7 @@ models/
 runs/
 outputs/
 logs/
-results/
+/results/
 experiments/
 
 # TensorBoard

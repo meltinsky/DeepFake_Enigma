@@ -1,0 +1,57 @@
+# Training configuration: ResNet50 (values preserved from the original training script).
+# Command-line flags (--epochs, --batch-size, --seed, ...) override these values.
+# Paths: absolute, or relative to the project root.
+
+model:
+  name: resnet50
+  pretrained: true              # ImageNet weights (torchvision ResNet50_Weights.DEFAULT)
+  freeze_backbone: false
+  num_classes: 1                # 1 = single logit + BCEWithLogits; 2 = two logits + cross_entropy
+  head_dropout: 0.3             # fc = Sequential(Dropout(p), Linear(2048, num_classes)); null = plain Linear
+
+data:
+  train_root: Data/Raw_dat/rvf10k   # folder containing train/{fake,real}. Point to a poisoned dataset
+                                    # here later. Validation ALWAYS uses the clean Raw_dat valid split.
+  image_size: 224
+  interpolation: bilinear       # bilinear | bicubic
+  norm: imagenet                # imagenet | half
+  batch_size: 32
+  num_workers: 4
+  horizontal_flip: 0.5          # train only; 0 disables
+  color_jitter: 0.1             # train only; brightness = contrast = saturation; 0 disables
+  limit_per_class: null         # quick tests only: first N images per class and split
+
+train:
+  epochs: 10
+  seed: 42
+  loss: bce_with_logits         # bce_with_logits (num_classes 1) | cross_entropy (num_classes 2)
+  optimizer: adamw              # adamw | adam | sgd
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  scheduler:
+    name: plateau               # plateau (on val loss) | cosine | none
+    factor: 0.5
+    patience: 2
+  amp: false                    # mixed precision (CUDA only); off for parity with the original script
+  early_stopping:
+    patience: null              # epochs without val-accuracy improvement; null = disabled
+    min_delta: 0.0
+
+output:
+  model_dir: Models/resnet50                  # best.pth, last.pth, config.yaml
+  results_dir: results/training/resnet50      # experiment_NNN/ (history.csv, metrics.json, plots/)
+
+# Defenses are off by default (baseline). Enable with --gaussian-augmentation / --adversarial-training
+# (use --run-name so the defended model does not replace the baseline). Training data only.
+defense:
+  gaussian_augmentation:
+    enabled: false
+    sigmas_255: [1, 2, 4, 8]    # sigma drawn uniformly from this list for each noisy image
+    probability: 0.5            # chance that an image is noised
+  adversarial_training:
+    enabled: false
+    attack: pgd                 # fgsm | pgd (computed against the current model, L-infinity)
+    epsilon_255: 4
+    step_size_255: 1            # pgd only
+    iterations: 5               # pgd only; a step costs about (1 + iterations * adv_ratio) x more
+    adv_ratio: 0.5              # fraction of each batch replaced by adversarial examples

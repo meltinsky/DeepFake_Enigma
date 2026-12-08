@@ -1,0 +1,25 @@
+# Default parameter grids for adversarial generation (L-infinity, untargeted).
+# Epsilons and step sizes are in 1/255 units. Command-line flags override these values.
+# Each setting is written to its own folder, so changing a value never overwrites earlier outputs.
+
+fgsm:
+  epsilons_255: [1, 2, 4, 8]
+
+pgd:
+  epsilons_255: [2, 4, 8]
+  iterations: [10, 20]
+  step_size_255: 1
+  random_start: true
+
+# BIM = iterative FGSM without random start. Conservative defaults (same grid as the 10-iteration PGD runs).
+bim:
+  epsilons_255: [2, 4, 8]
+  iterations: [10]
+  step_size_255: 1
+
+# MI-FGSM = BIM with momentum. decay is the momentum factor mu (1.0 in the original paper).
+mi_fgsm:
+  epsilons_255: [2, 4, 8]
+  iterations: [10]
+  step_size_255: 1
+  decay: 1.0

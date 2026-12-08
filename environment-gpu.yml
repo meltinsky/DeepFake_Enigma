@@ -1,0 +1,25 @@
+name: deepfake-enigma-gpu
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - pip:
+      # PyTorch CUDA 12.8 build (NVIDIA GPU)
+      - --extra-index-url=https://download.pytorch.org/whl/cu128
+      - torch==2.11.0+cu128
+      - torchvision==0.26.0+cu128
+
+      # Project requirements
+      - kagglehub
+      - numpy
+      - Pillow>=9.1
+      - opencv-python
+      - scikit-learn
+      - matplotlib>=3.5
+      - tqdm
+      - PyYAML

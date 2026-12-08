@@ -1,0 +1,30 @@
+# Model settings for attack generation and evaluation.
+#
+# Paths: absolute, or relative to the project root.
+# On Windows use forward slashes or single quotes (backslashes break double-quoted YAML).
+# Command-line flags (--checkpoint, --norm, ...) override anything written here.
+
+defaults:                         # used when the flag is not given on the command line
+  seed: 42
+  batch_size: 32
+  num_workers: 4
+
+models:
+  resnet50:
+    checkpoint: Models/resnet50/best.pth
+    model_tag: resnet50           # name used in output folders (Data/Adversarial_dat/<attack>/<model_tag>)
+    num_classes: 1                # 1 = single logit + sigmoid/BCE (training script); 2 = two logits + cross-entropy
+    head_dropout: 0.3             # fc = Sequential(Dropout(p), Linear(2048, num_classes)); null = plain Linear
+    class_order: [fake, real]     # label 0, label 1 (ImageFolder: fake=0, real=1)
+    norm: imagenet                # imagenet | half  (must match training)
+    image_size: 224
+    interpolation: bilinear       # bilinear | bicubic (must match training)
+
+  vit_b_16:
+    checkpoint: Models/vit_b_16/best.pth
+    model_tag: vit_b_16
+    num_classes: 1                # torchvision vit_b_16 with heads.head = Linear(768, num_classes)
+    class_order: [fake, real]
+    norm: imagenet
+    image_size: 224
+    interpolation: bilinear
