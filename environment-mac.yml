@@ -1,0 +1,24 @@
+name: deepfake-enigma-mac
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - pip:
+      # PyTorch for macOS (the default PyPI wheels include the Apple GPU / Metal backend, torch.backends.mps)
+      - torch==2.11.0
+      - torchvision==0.26.0
+
+      # Project requirements
+      - kagglehub
+      - numpy>=1.23
+      - Pillow>=9.1
+      - opencv-python
+      - scikit-learn>=1.1
+      - matplotlib>=3.5
+      - tqdm
+      - PyYAML

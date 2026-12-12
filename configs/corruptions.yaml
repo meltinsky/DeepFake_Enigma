@@ -1,0 +1,21 @@
+# Default levels for random image corruptions (NOT adversarial attacks).
+# Command-line flags (--levels, --seed) override these values.
+# Each level is written to its own folder, so changing a value never overwrites earlier outputs.
+
+seed: 42
+
+corruptions:
+  gaussian:                      # noise std in 1/255 units
+    levels: [1, 2, 4, 8, 16, 32]
+  gaussian_blur:                 # odd kernel size
+    levels: [3, 5, 7]
+  jpeg:                          # JPEG quality (lower = stronger compression)
+    levels: [90, 70, 50, 30]
+  brightness:                    # factor (< 1 darker, > 1 brighter)
+    levels: [0.6, 0.8, 1.2, 1.4]
+  contrast:                      # factor (< 1 flatter, > 1 more contrast)
+    levels: [0.6, 0.8, 1.2, 1.4]
+  motion_blur:                   # kernel length in pixels, random direction per image
+    levels: [5, 9, 15]
+  occlusion:                     # black square covering this % of the image area
+    levels: [5, 10, 20]

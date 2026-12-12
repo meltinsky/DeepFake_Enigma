@@ -1,0 +1,47 @@
+# Settings of the overnight pipeline: python -m src.pipeline.run_all
+# (steps, order and what each step runs are defined in src/pipeline/run_all.py; this file holds the parameters)
+
+retries: 3                         # attempts per step before the pipeline stops (training attempts resume automatically)
+retry_wait_seconds: 30             # pause between attempts
+
+# Which architectures the pipeline can handle and which configurations each one gets. `--models resnet|vit|all` on the
+# command line picks the architectures of a run (default resnet); this list picks the configurations per architecture.
+# Available: baseline, labelflip, backdoor, advtrain, gaussaug, augmix, sanitized_backdoor, sanitized_labelflip
+# (a sanitized_* configuration needs the matching poisoned one). Every poisoned / sanitized configuration is trained once
+# per rate below. Each model takes up to its time limit: 8 configurations with 4 + 3 rates are 18 ResNet50 models.
+architectures:
+  resnet50:
+    configurations: [baseline, labelflip, backdoor, advtrain, gaussaug, augmix, sanitized_backdoor, sanitized_labelflip]
+  vit_b_16:
+    configurations: [baseline]     # add the others (same names) to also train defenses / poisoned models on the ViT
+
+poisoning:                         # poison rates (percent); their sanitized models use the same rates
+  label_flipping_rates: [5, 10, 20, 30]
+  backdoor_rates: [1, 5, 10]
+
+time_limit_hours:                  # total training time per model (summed over resumed sessions)
+  baseline: 2.0
+  default: 1.0
+
+corruption_splits: [train, valid, test]    # every corruption is generated for each of these splits
+white_box_attacks: [fgsm, pgd, bim, mi_fgsm]
+
+verification:
+  smoke_training: true             # python -m src.evaluation.verify_training before anything expensive
+  unit_tests: true                 # python -m tests.test_attack_methods
+  datasets: true                   # verify_poisoning, verify_datasets (corruptions, attacks), raw-data manifest check
+
+evaluation:
+  extra_args: []                   # appended to every evaluate command, e.g. ["--skip-blackbox"] or ["--n-images", "50"]
+
+estimate:                          # python -m src.pipeline.estimate
+  assumed_plateau_epochs: 15       # epochs a model is assumed to train before its plateau (the 'expected' time)
+
+# Optional notifications to your phone / chat. Off by default. The secret (URL, token) is read from an environment
+# variable, never stored here; for example in PowerShell:  $env:PIPELINE_WEBHOOK_URL = "https://ntfy.sh/my-private-topic"
+notifications:
+  provider: none                   # none | ntfy | slack | discord | telegram
+  url_env: PIPELINE_WEBHOOK_URL    # ntfy topic URL, Slack or Discord webhook
+  telegram_token_env: PIPELINE_TELEGRAM_TOKEN
+  telegram_chat_env: PIPELINE_TELEGRAM_CHAT
+  events: [step_failed, stopped, finished, interrupted]    # add training_done for one message per trained model

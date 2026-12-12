@@ -1,0 +1,99 @@
+# Hardware profiles: batch sizes, workers and mixed precision for each kind of machine.
+#
+# The profile is detected automatically (see `detect`); force one with `--profile <name>` on any command or with the
+# environment variable DEEPFAKE_PROFILE. Precedence for every value: command-line flag > profile > the YAML of the
+# command (configs/training/*.yaml, configs/models.yaml, configs/attacks.yaml).
+#
+#   train_batch_size / adversarial_training_batch_size   per model architecture; the batch size in
+#                                configs/training/<model>.yaml is the reference the learning rate was chosen for
+#   lr_scaling                   sqrt = learning rate multiplied by sqrt(batch / reference batch); none = unchanged
+#   eval_batch_size              white-box attacks, evaluation, sanitization feature extraction (attacks need gradients)
+#   query_batch_size             images per forward pass of the black-box attacks
+#   amp / amp_dtype              mixed precision (CUDA only): float16 (with loss scaling) or bfloat16 (Ampere/Ada GPUs)
+#   parallel_blackbox            run the three black-box attacks in parallel threads (CUDA only; they are latency-bound)
+#   cudnn_benchmark / channels_last   training speed-ups on CUDA (cuDNN autotuning, NHWC layout for ResNet50): same model
+#                                and accuracy, but training is no longer bit-reproducible with cudnn_benchmark
+
+detect:
+  cuda_memory_gb:               # first rule whose minimum is met by the GPU's memory
+    - {min: 40, profile: l40s_48gb}
+    - {min: 10, profile: cuda_mid}
+    - {min: 0, profile: rtx3060_6gb}
+  mps: apple_silicon            # Apple GPU (Metal) available
+  fallback: cpu
+
+aliases:
+  mac_pro: apple_silicon
+  mac: apple_silicon
+  l40s: l40s_48gb
+  rtx3060: rtx3060_6gb
+
+profiles:
+  rtx3060_6gb:                  # NVIDIA RTX 3060 Laptop GPU, 6 GB
+    description: Small CUDA GPU (6 GB). Conservative batches and fp16 mixed precision.
+    device: cuda
+    amp: true
+    amp_dtype: float16
+    train_batch_size: {resnet50: 32, vit_b_16: 16}
+    adversarial_training_batch_size: {resnet50: 16, vit_b_16: 8}
+    lr_scaling: none
+    eval_batch_size: 16
+    num_workers: 4
+    query_batch_size: 25
+    parallel_blackbox: true
+    cudnn_benchmark: true
+    channels_last: true
+
+  cuda_mid:                     # any CUDA GPU with 10 to 40 GB (RTX 3090/4090, A10, ...)
+    description: Mid-size CUDA GPU (10-40 GB).
+    device: cuda
+    amp: true
+    amp_dtype: float16
+    train_batch_size: {resnet50: 64, vit_b_16: 32}
+    adversarial_training_batch_size: {resnet50: 32, vit_b_16: 16}
+    lr_scaling: sqrt
+    eval_batch_size: 32
+    num_workers: 8
+    query_batch_size: 50
+    parallel_blackbox: true
+    cudnn_benchmark: true
+    channels_last: true
+
+  l40s_48gb:                    # NVIDIA L40S 48 GB, 64 GB RAM, 24 CPU cores
+    description: Large CUDA GPU (48 GB) with many CPU cores. bf16 mixed precision, large batches.
+    device: cuda
+    amp: true
+    amp_dtype: bfloat16
+    train_batch_size: {resnet50: 128, vit_b_16: 64}
+    adversarial_training_batch_size: {resnet50: 96, vit_b_16: 48}
+    lr_scaling: sqrt
+    eval_batch_size: 64
+    num_workers: 16             # leaves cores for the main process and the pipeline
+    query_batch_size: 100
+    parallel_blackbox: true
+    cudnn_benchmark: true
+    channels_last: true
+
+  apple_silicon:                # Mac with Apple silicon (M1/M2 Pro, Max or Ultra), Metal / MPS backend
+    description: Apple GPU through Metal (MPS). No mixed precision; unified memory of 32 GB or more is assumed.
+    device: mps
+    amp: false
+    amp_dtype: float16
+    train_batch_size: {resnet50: 32, vit_b_16: 16}
+    adversarial_training_batch_size: {resnet50: 16, vit_b_16: 8}
+    lr_scaling: none
+    eval_batch_size: 16
+    num_workers: 6
+    query_batch_size: 25
+
+  cpu:                          # fallback: no GPU at all (very slow, meant for smoke tests)
+    description: CPU only.
+    device: cpu
+    amp: false
+    amp_dtype: float16
+    train_batch_size: {resnet50: 8, vit_b_16: 4}
+    adversarial_training_batch_size: {resnet50: 4, vit_b_16: 2}
+    lr_scaling: none
+    eval_batch_size: 8
+    num_workers: 4
+    query_batch_size: 10

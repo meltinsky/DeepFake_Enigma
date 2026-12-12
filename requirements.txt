@@ -1,0 +1,21 @@
+
+# Dataset downloading
+kagglehub
+
+# Deep Learning (install torch/torchvision with the environment-*.yml of your machine: CUDA, CPU or macOS)
+# torch >= 2.1 (torch.utils.flop_counter); torchvision >= 0.16 (AugMix, ViT weights API)
+torch>=2.1
+torchvision>=0.16
+
+# Data processing
+numpy>=1.23
+Pillow>=9.1
+opencv-python
+scikit-learn>=1.1
+
+# Visualization
+matplotlib>=3.5
+
+# Progress and utilities
+tqdm
+PyYAML

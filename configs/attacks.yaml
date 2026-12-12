@@ -1,0 +1,57 @@
+# Default parameter grids for adversarial generation (L-infinity, untargeted).
+# Epsilons and step sizes are in 1/255 units. Command-line flags override these values.
+# Each setting is written to its own folder, so changing a value never overwrites earlier outputs.
+
+fgsm:
+  epsilons_255: [1, 2, 4, 8]
+
+pgd:
+  epsilons_255: [2, 4, 8]
+  iterations: [10, 20]
+  step_size_255: 1
+  random_start: true
+
+# BIM = iterative FGSM without random start. Conservative defaults (same grid as the 10-iteration PGD runs).
+bim:
+  epsilons_255: [2, 4, 8]
+  iterations: [10]
+  step_size_255: 1
+
+# MI-FGSM = BIM with momentum. decay is the momentum factor mu (1.0 in the original paper).
+mi_fgsm:
+  epsilons_255: [2, 4, 8]
+  iterations: [10]
+  step_size_255: 1
+  decay: 1.0
+
+# Black-box (query-only) attacks. The attacker only sees the model through an oracle that counts queries:
+#   fd, nes   score-based    the oracle returns the class probabilities
+#   boundary  decision-based the oracle returns the predicted label only
+# Settings shared by the three attacks (command-line flags override them):
+blackbox:
+  epsilon_255: 8               # L-infinity budget of fd and nes; boundary reports how many of its examples fit in it
+  max_queries: 1000            # query budget PER IMAGE (every oracle call on one image counts, batched or not)
+  n_images: 100                # test images attacked per model (half fake, half real, fixed seed)
+  query_batch_size: 25         # images per forward pass when an attack sends many queries at once
+  seed: 42
+
+  fd:                          # finite differences, forward differences on a low-resolution grid of coordinates
+    attack_resolution: 16      # the perturbation is a 3 x r x r grid, each cell covers (256/r)^2 pixels
+    block_size: 96             # coordinates probed (one query each) before every update
+    probe_255: 2               # size of a probe step, in 1/255 units
+    step_fraction: 1.0         # an update moves a probed coordinate by step_fraction * epsilon (clipped to epsilon)
+
+  nes:                         # natural evolution strategies, antithetic sampling (Ilyas et al., 2018)
+    population: 10             # antithetic pairs per iteration (2 * population queries + 1 check)
+    sigma: 0.001               # std of the search distribution, in [0, 1] pixel units
+    step_255: 2                # signed-gradient step, in 1/255 units
+    noise_resolution: 64       # noise is a 3 x r x r grid upsampled to the image size
+    momentum: 0.0              # 0 = plain NES gradient estimate each iteration
+
+  boundary:                    # boundary attack (Brendel et al., 2018), label-only
+    spherical_step: 0.01       # initial relative orthogonal step
+    source_step: 0.01          # initial relative step towards the original image
+    step_adaptation: 1.5       # factor used when the steps are increased / decreased
+    adapt_window: 30           # attempts used to estimate the acceptance rates
+    init_tries: 20             # queries spent looking for a first adversarial image (noise / other-class images)
+    binary_search_steps: 10    # queries spent moving that image onto the decision boundary

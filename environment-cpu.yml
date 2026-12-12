@@ -1,0 +1,25 @@
+name: deepfake-enigma-cpu
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - pip:
+      # PyTorch CPU-only build
+      - --extra-index-url=https://download.pytorch.org/whl/cpu
+      - torch==2.11.0+cpu
+      - torchvision==0.26.0+cpu
+
+      # Project requirements
+      - kagglehub
+      - numpy>=1.23
+      - Pillow>=9.1
+      - opencv-python
+      - scikit-learn>=1.1
+      - matplotlib>=3.5
+      - tqdm
+      - PyYAML

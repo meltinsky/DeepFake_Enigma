@@ -1,0 +1,888 @@
+# DeepFake Enigma — Complete Project Refactoring, Training Pipeline and Data Corruption Implementation
+
+I am developing a university Advanced Machine Learning project called **DeepFake Enigma**. I want to restructure and improve the entire codebase to support a broader set of experiments involving image corruptions, adversarial attacks, poisoning attacks, model training, and eventually two model architectures: ResNet50 and Vision Transformer (ViT-B/16).
+
+I want to build a clean, modular, reproducible research framework.
+
+**We must work step by step. Do not attempt to implement the entire project in one response.** We will complete each phase, verify it, and only then move to the next.
+
+For now, our scope is:
+
+1. Inspect and understand my existing code.
+2. Redesign the entire project structure.
+3. Integrate and refactor the existing training pipeline.
+4. Refactor the existing attack-generation code.
+5. Implement all image data-corruption methods.
+6. Verify the training and corruption pipelines.
+
+Do not start implementing new adversarial attacks, poisoning methods, or defenses yet.
+
+---
+
+# 1. Project information
+
+Project name: DeepFake Enigma
+
+Environment:
+- Operating system: Windows 11.
+- Programming language: Python.
+- Environment manager: Conda.
+- Conda environment: `AML_project`.
+- Deep learning framework: PyTorch.
+- Current dataset: RVF10K.
+- Current model: ResNet50.
+- Planned second model: ViT-B/16.
+
+Project root:
+
+```text
+C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma
+```
+
+Dataset:
+
+```text
+Data/
+└── Raw_dat/
+    └── rvf10k/
+        ├── train/
+        │   ├── fake/
+        │   └── real/
+        └── valid/
+            ├── fake/
+            └── real/
+```
+
+The task is binary image classification:
+- `fake`
+- `real`
+
+The original dataset must always remain untouched.
+
+---
+
+# 2. Existing code that I will provide
+
+I will provide the following files for inspection:
+
+### Main training files
+
+```text
+main.py
+training.py
+```
+
+These are my existing entry points and training implementation. They must be inspected carefully because I want the complete training process integrated into the new project architecture.
+
+### Attack-generation files
+
+```text
+src/attacks/
+├── attack_common.py
+├── attack_methods.py
+├── attack_config.py
+├── generate_gaussian.py
+└── evaluate_robustness.py
+```
+
+I may also provide additional supporting files if required.
+
+Do not assume these are the only files containing relevant functionality. If an import or function depends on another file, identify it and ask me to provide it.
+
+The objective is to understand the existing implementation before modifying anything.
+
+---
+
+# 3. Current project structure
+
+This is the current structure:
+
+```text
+DeepFake_Enigma/
+│
+├── checkpoints/
+│
+├── Data/
+│   ├── Adversarial_dat/
+│   │   ├── FGSM/
+│   │   │   └── resnet50/
+│   │   └── PGD/
+│   │       └── resnet50/
+│   │
+│   ├── Corrupted_dat/
+│   │   └── Gaussian/
+│   │
+│   ├── Poisoned_dat/
+│   │   └── Adversarial/
+│   │       └── Gaussian/
+│   │
+│   └── Raw_dat/
+│       └── rvf10k/
+│           ├── train/
+│           └── valid/
+│
+├── Models/
+│   └── dummy/
+│
+├── main.py
+├── training.py
+│
+└── src/
+    └── attacks/
+```
+
+The existing FGSM and PGD datasets have been generated for ResNet50.
+
+The Gaussian noise datasets have also been generated.
+
+Current Gaussian noise levels:
+
+- σ = 1/255
+- σ = 2/255
+- σ = 4/255
+- σ = 8/255
+
+Current FGSM epsilon values:
+
+- ε = 1/255
+- ε = 2/255
+- ε = 4/255
+- ε = 8/255
+
+Current PGD configurations:
+
+- ε = 2/255, 10 iterations, step = 1/255
+- ε = 2/255, 20 iterations, step = 1/255
+- ε = 4/255, 10 iterations, step = 1/255
+- ε = 4/255, 20 iterations, step = 1/255
+- ε = 8/255, 10 iterations, step = 1/255
+
+These existing datasets and implementations must be preserved unless there is a clear technical reason to change them.
+
+---
+
+# 4. Long-term experimental scope
+
+The final project should support three independent experimental categories.
+
+## A. Image data corruptions
+
+These simulate image degradation and changes in image quality. They are not necessarily adversarial attacks.
+
+We want to implement:
+
+1. Gaussian noise — already implemented.
+2. Gaussian blur.
+3. JPEG compression.
+4. Brightness and contrast adjustments.
+5. Motion blur.
+6. Random occlusion.
+
+Suggested parameters:
+
+| Corruption | Parameters |
+|---|---|
+| Gaussian noise | σ = 1/255, 2/255, 4/255, 8/255 |
+| Gaussian blur | Kernel sizes 3, 5, 7 |
+| JPEG compression | Quality 90, 70, 50, 30 |
+| Brightness | Factors 0.6, 0.8, 1.2, 1.4 |
+| Contrast | Factors 0.6, 0.8, 1.2, 1.4 |
+| Motion blur | Kernel sizes 5, 9, 15 |
+| Random occlusion | 5%, 10%, 20% of image area |
+
+All corruption methods should be configurable, reproducible, and independently executable.
+
+## B. Adversarial evasion attacks
+
+These will be implemented in a later phase.
+
+The planned attacks are:
+
+1. FGSM — already implemented.
+2. PGD — already implemented.
+3. BIM.
+4. MI-FGSM.
+
+Optional future extensions:
+
+- DeepFool.
+- Carlini & Wagner.
+- Square Attack.
+
+These should eventually support both ResNet50 and ViT-B/16.
+
+## C. Training-time poisoning attacks
+
+These will also be implemented later.
+
+Planned methods:
+
+1. Label flipping.
+2. Backdoor poisoning.
+
+Suggested label-flipping rates:
+
+- 5%
+- 10%
+- 20%
+- 30%
+
+Poisoned datasets must be kept separate from corrupted and adversarial datasets.
+
+---
+
+# 5. Training pipeline — Required functionality
+
+This is an important part of the refactoring.
+
+Currently, I only have `main.py` and `training.py`. I want to integrate their functionality into the new project architecture so that training follows the same conventions as data corruption and attack generation.
+
+Do not simply move these files into another directory. Inspect their contents and redesign the training pipeline where necessary.
+
+The final training system should be modular, reusable and configurable.
+
+## A. Model architecture support
+
+The training architecture should be prepared for:
+
+- ResNet50.
+- ViT-B/16.
+
+Initially, preserve the existing ResNet50 implementation and its behavior.
+
+The structure should allow adding ViT without rewriting the training loop.
+
+I want a common model interface and, eventually, a model factory that can select the architecture through configuration or command-line arguments.
+
+For example:
+
+```powershell
+python -m src.training.train --model resnet50
+python -m src.training.train --model vit_b_16
+```
+
+Do not implement ViT immediately if the existing implementation is not ready for it. Prepare the architecture and identify what will be required.
+
+## B. Dataset loading and preprocessing
+
+Create a shared dataset-loading system.
+
+It should support:
+
+- Training split.
+- Validation split.
+- Future test split.
+- Original clean dataset.
+- Corrupted datasets when needed for later experiments.
+- Future poisoned training datasets.
+
+Requirements:
+
+- Preserve class mapping (`fake`, `real`).
+- Keep preprocessing consistent with the selected pretrained model.
+- Support different input resolutions if required.
+- Use configurable batch size and number of workers.
+- Support reproducible data loading.
+- Avoid duplicating dataset-loading code across scripts.
+
+Do not silently change the existing dataset split or class mapping.
+
+## C. Training configuration
+
+Move training hyperparameters into configuration files instead of hardcoding them in Python scripts.
+
+The configuration should support:
+
+- Model architecture.
+- Pretrained weights.
+- Input image size.
+- Batch size.
+- Number of epochs.
+- Learning rate.
+- Weight decay.
+- Optimizer.
+- Learning-rate scheduler.
+- Loss function.
+- Number of DataLoader workers.
+- Mixed precision.
+- Random seed.
+- Early stopping.
+- Checkpoint directory.
+- Output directory.
+
+Use sensible defaults based on the existing training implementation. Do not arbitrarily change existing hyperparameters without explaining why.
+
+## D. Training functionality
+
+The training pipeline should include:
+
+1. Model initialization.
+2. Dataset and DataLoader creation.
+3. Training loop.
+4. Validation loop.
+5. Loss calculation.
+6. Optimizer and scheduler handling.
+7. Mixed-precision training where supported.
+8. Early stopping where configured.
+9. Best-model checkpoint saving.
+10. Last-epoch checkpoint saving.
+11. Training history logging.
+12. Reproducibility controls.
+
+The training code should support resuming training from a checkpoint if the existing implementation or the redesigned architecture makes this possible.
+
+## E. Evaluation during training
+
+At minimum, record:
+
+- Training loss.
+- Validation loss.
+- Training accuracy.
+- Validation accuracy.
+- Precision.
+- Recall.
+- F1-score.
+
+Where appropriate, also calculate:
+
+- ROC-AUC.
+- Confusion matrix.
+- Per-class metrics.
+
+Avoid calculating expensive metrics unnecessarily at every training batch.
+
+## F. Checkpoints and experiment results
+
+Organize model checkpoints consistently.
+
+For example:
+
+```text
+checkpoints/
+├── resnet50/
+│   ├── best.pth
+│   ├── last.pth
+│   └── config.yaml
+│
+└── vit_b_16/
+    ├── best.pth
+    ├── last.pth
+    └── config.yaml
+```
+
+Training results should be stored separately from checkpoints:
+
+```text
+results/
+└── training/
+    ├── resnet50/
+    │   └── experiment_001/
+    │       ├── history.csv
+    │       ├── metrics.json
+    │       └── plots/
+    │
+    └── vit_b_16/
+```
+
+Each experiment should preserve its configuration, random seed and relevant training metadata.
+
+## G. Training and corruption integration
+
+The training pipeline and corruption pipeline must use consistent dataset conventions.
+
+Important:
+
+- Corruption generation must not depend on the training pipeline.
+- Training should be able to consume the original dataset independently.
+- Later, training should be able to consume corrupted or poisoned training datasets through configuration.
+- Validation and test datasets must remain separate from training.
+- Do not automatically train on corrupted validation images.
+- Do not introduce data leakage.
+
+For now, implement the clean training pipeline and prepare the interfaces for future experiments.
+
+---
+
+# 6. Phase 1 — Inspect and redesign the project structure
+
+**This is the first task. Do not start implementing code yet.**
+
+I will paste the existing files, including:
+
+- `main.py`
+- `training.py`
+- All relevant files from `src/attacks/`
+- Any additional dependencies you identify.
+
+First, inspect all the code I provide.
+
+Understand:
+
+- Existing functionality.
+- Dependencies between scripts.
+- Dataset paths.
+- Configuration handling.
+- Model-loading logic.
+- Training implementation.
+- Image preprocessing.
+- DataLoader implementation.
+- Optimizer and scheduler.
+- Checkpoint saving and loading.
+- Metrics and logging.
+- Metadata formats.
+- Attack-generation logic.
+- Reusable functions.
+- Duplicated or unnecessary code.
+
+Do not assume that a script is missing functionality just because it is not visible in the folder tree.
+
+After inspecting the code, propose a complete and professional project structure that accommodates all the planned experiments.
+
+The structure should separate:
+
+- Data loading and preprocessing.
+- Model architectures.
+- Model training.
+- Image corruptions.
+- Adversarial attacks.
+- Poisoning attacks.
+- Defenses.
+- Evaluation.
+- Results and reports.
+- Configuration files.
+- Shared utilities.
+
+Provide:
+
+1. The proposed complete folder tree.
+2. The purpose of each important directory.
+3. Which existing files should be moved, renamed, merged or retained.
+4. Which new files need to be created.
+5. How the training modules will interact.
+6. How the corruption modules will interact.
+7. How both pipelines will share configuration and utility functions.
+8. How the architecture will support ResNet50 and ViT-B/16 in the future.
+
+Important requirements:
+
+- Keep the original dataset untouched.
+- Keep corrupted, adversarial and poisoned datasets completely separate.
+- Make the architecture ready for both model types.
+- Avoid unnecessary complexity and excessive numbers of scripts.
+- Reuse shared utilities instead of duplicating code.
+- Keep configuration separate from implementation.
+- Make paths portable using `pathlib`.
+- Preserve existing functionality.
+- Do not delete existing datasets.
+- Do not move files or rewrite code without first presenting the proposed structure and explaining the changes.
+
+**Stop after presenting the proposed structure. Wait for my approval before proceeding.**
+
+---
+
+# 7. Phase 2 — Refactor the existing code and implement the uniform training architecture
+
+After I approve the structure, refactor the existing code.
+
+This phase includes:
+
+- Refactoring `main.py`.
+- Refactoring `training.py`.
+- Refactoring the existing attack-generation scripts.
+- Creating the shared dataset and preprocessing utilities.
+- Creating shared configuration handling.
+- Organizing checkpoints and experiment results.
+- Establishing common project paths and utilities.
+
+The existing `main.py` and `training.py` functionality must be preserved unless a change is technically justified.
+
+The objective is to have one consistent architecture for the entire project.
+
+For example:
+
+```text
+src/
+├── models/
+├── data/
+├── training/
+├── corruptions/
+├── attacks/
+├── poisoning/
+├── defenses/
+├── evaluation/
+└── utils/
+```
+
+The exact organization should follow the approved Phase 1 design.
+
+### Training refactoring requirements
+
+- Create a clean training entry point.
+- Separate model initialization from the training loop.
+- Separate dataset loading from training logic.
+- Use shared configuration files.
+- Support reproducibility.
+- Support checkpoint saving and loading.
+- Keep training metrics and logs organized.
+- Make the architecture ready for multiple model types.
+- Preserve the existing ResNet50 implementation.
+
+### General refactoring requirements
+
+- Provide complete, copy-paste-ready files.
+- Do not provide isolated fragments when a complete replacement is needed.
+- Preserve working functionality.
+- Fix duplicated logic and inconsistent paths.
+- Create reusable shared utilities where appropriate.
+- Maintain backward compatibility with existing generated datasets and metadata where possible.
+- Update imports and execution commands.
+- Use deterministic random seeds.
+- Include clear error handling.
+- Do not implement the future adversarial attacks or poisoning experiments yet.
+
+After each logical group of files, explain how to verify that the refactor works.
+
+Do not move to Phase 3 until the refactored training pipeline and existing functionality have been verified.
+
+---
+
+# 8. Phase 3 — Implement all image data corruptions
+
+Once the refactoring and training integration are complete, implement the complete image-corruption pipeline.
+
+This phase includes all six corruption methods:
+
+1. Gaussian noise.
+2. Gaussian blur.
+3. JPEG compression.
+4. Brightness and contrast.
+5. Motion blur.
+6. Random occlusion.
+
+The existing Gaussian noise implementation should be reviewed and integrated into the new architecture rather than blindly rewritten.
+
+## Implementation requirements
+
+### General architecture
+
+Use a shared corruption-generation interface.
+
+Each corruption should:
+
+- Accept a source dataset directory.
+- Accept an output directory.
+- Accept the relevant corruption parameters.
+- Support train and validation splits independently.
+- Preserve the original class labels and directory structure.
+- Preserve the original dataset.
+- Generate deterministic results when given the same seed.
+- Save metadata for every generated image.
+- Provide useful progress information.
+- Support resuming or safely regenerating incomplete experiments.
+- Detect existing outputs and avoid accidental duplication.
+
+Do not hardcode absolute paths.
+
+Use project-root-relative paths and configuration files.
+
+### Output structure
+
+Use a structure similar to:
+
+```text
+Data/
+└── Corrupted_dat/
+    ├── Gaussian/
+    │   ├── sigma_1_255/
+    │   ├── sigma_2_255/
+    │   ├── sigma_4_255/
+    │   └── sigma_8_255/
+    │
+    ├── Gaussian_Blur/
+    │   ├── kernel_3/
+    │   ├── kernel_5/
+    │   └── kernel_7/
+    │
+    ├── JPEG_Compression/
+    │   ├── quality_90/
+    │   ├── quality_70/
+    │   ├── quality_50/
+    │   └── quality_30/
+    │
+    ├── Brightness/
+    │   ├── factor_0_6/
+    │   ├── factor_0_8/
+    │   ├── factor_1_2/
+    │   └── factor_1_4/
+    │
+    ├── Contrast/
+    │   ├── factor_0_6/
+    │   ├── factor_0_8/
+    │   ├── factor_1_2/
+    │   └── factor_1_4/
+    │
+    ├── Motion_Blur/
+    │   ├── kernel_5/
+    │   ├── kernel_9/
+    │   └── kernel_15/
+    │
+    └── Occlusion/
+        ├── area_5/
+        ├── area_10/
+        └── area_20/
+```
+
+Each parameter directory should contain the corresponding dataset splits and classes:
+
+```text
+valid/
+├── fake/
+└── real/
+```
+
+The train split should follow the same organization when requested.
+
+### Metadata
+
+For every generated image, record as many of the following fields as relevant:
+
+- Original image path.
+- Generated image path.
+- Original filename.
+- Original class.
+- Corruption type.
+- Corruption parameters.
+- Random seed.
+- Image dimensions.
+- Generation timestamp.
+- Generation status.
+
+Use a consistent metadata format across all corruption types, preferably CSV or JSONL.
+
+### Image integrity
+
+Ensure:
+
+- Output images can be opened.
+- Image dimensions are preserved.
+- Images remain RGB.
+- Class labels are preserved.
+- No original image is overwritten.
+- Random occlusion is reproducible.
+- Gaussian noise is correctly scaled.
+- JPEG compression actually uses the specified quality.
+- Blur operations are applied correctly.
+- Brightness and contrast do not accidentally change image dimensions.
+
+Where appropriate, use PNG output to avoid introducing unintended additional JPEG compression. For JPEG compression experiments, save the resulting compressed images in a way that preserves the intended JPEG artifacts.
+
+### Execution
+
+I want a unified way to generate the corruptions, for example:
+
+```powershell
+python -m src.corruptions.generate_corruptions --corruption gaussian --split valid
+```
+
+Individual execution should also be possible:
+
+```powershell
+python -m src.corruptions.generate_corruptions --corruption gaussian_blur --split valid
+python -m src.corruptions.generate_corruptions --corruption jpeg --split valid
+python -m src.corruptions.generate_corruptions --corruption brightness --split valid
+python -m src.corruptions.generate_corruptions --corruption contrast --split valid
+python -m src.corruptions.generate_corruptions --corruption motion_blur --split valid
+python -m src.corruptions.generate_corruptions --corruption occlusion --split valid
+```
+
+The exact commands can change if you propose a better interface.
+
+I also want to be able to generate all corruption types and parameter levels through one command, without having to execute each configuration manually.
+
+However, individual corruption generation must remain possible.
+
+---
+
+# 9. Phase 4 — Verification
+
+After implementing the training and corruption pipelines, provide verification scripts.
+
+## Training verification
+
+Check:
+
+1. Dataset loading.
+2. Correct class mapping.
+3. Correct image preprocessing.
+4. Model initialization.
+5. Forward and backward passes.
+6. Optimizer and scheduler initialization.
+7. Checkpoint saving and loading.
+8. Metric calculation.
+9. Reproducibility.
+10. Correct experiment output organization.
+
+Run a small training smoke test before recommending a full training run.
+
+Do not run a full training experiment automatically.
+
+## Corruption verification
+
+Check:
+
+1. Expected number of generated images.
+2. Image readability.
+3. Image dimensions.
+4. RGB format.
+5. Class distribution.
+6. Metadata completeness.
+7. Duplicate or missing generated images.
+8. Correct parameter-directory organization.
+9. Reproducibility.
+10. Whether the original dataset remains unchanged.
+
+Provide commands to run the verification.
+
+Also show a summary of the generated datasets, including counts per corruption and parameter level.
+
+Do not claim the pipelines are correct until the checks have been executed and their results reviewed.
+
+---
+
+# 10. Future phases — Do not implement yet
+
+After the training and corruption pipelines are complete, the project will eventually continue with the following phases.
+
+## Phase 5 — Complete adversarial attacks
+
+Implement:
+
+- FGSM.
+- PGD.
+- BIM.
+- MI-FGSM.
+
+Support ResNet50 and ViT-B/16.
+
+## Phase 6 — Training-time poisoning
+
+Implement:
+
+- Label flipping.
+- Backdoor poisoning.
+
+Keep poisoned datasets independent of all other datasets.
+
+## Phase 7 — Defenses
+
+Implement:
+
+- Gaussian corruption augmentation.
+- Adversarial training.
+
+## Phase 8 — Evaluation and transferability
+
+Implement:
+
+- Clean evaluation.
+- Robustness evaluation.
+- Cross-model transferability.
+- Comparison plots and tables.
+- Final experimental reporting.
+
+Do not start these phases as part of the current implementation.
+
+---
+
+# 11. Important development rules
+
+These rules are mandatory throughout the conversation.
+
+### Work incrementally
+
+- Do not implement all phases in one response.
+- Complete the current phase before moving to the next.
+- Wait for my approval at the specified checkpoints.
+- If something is unclear, ask before making assumptions.
+
+### Inspect before modifying
+
+- I will paste my existing code.
+- Read it carefully before proposing replacements.
+- Never invent existing functionality.
+- Never remove working features without explaining why.
+- Identify dependencies before changing imports or file locations.
+
+### Provide complete code
+
+- I prefer complete Python files ready to copy and paste.
+- Include exact destination paths.
+- Include PowerShell commands for Windows.
+- Include the correct Conda environment activation.
+- Avoid incomplete snippets when a full file is expected.
+
+### Prioritize reproducibility
+
+- Use deterministic seeds.
+- Keep experiment configurations explicit.
+- Maintain metadata.
+- Make the pipeline easy to reproduce.
+
+### Protect existing data
+
+- Never overwrite the original RVF10K dataset.
+- Never delete existing FGSM, PGD or Gaussian datasets.
+- Avoid silently overwriting generated results.
+- Clearly distinguish new outputs from existing ones.
+
+### Maintain scientific correctness
+
+- Gaussian noise and other image corruptions are not automatically adversarial attacks.
+- FGSM, PGD, BIM and MI-FGSM are adversarial evasion methods.
+- Label flipping and backdoor manipulation are training-time poisoning methods.
+- Keep these categories separate in code, directories, metadata and reporting.
+- Training, validation and test data must remain properly separated.
+- Do not introduce data leakage.
+
+### Maintain a uniform architecture
+
+Training, data corruption, adversarial attacks and poisoning should eventually share:
+
+- Common path utilities.
+- Configuration conventions.
+- Dataset interfaces.
+- Reproducibility utilities.
+- Logging conventions.
+- Metadata conventions.
+- Experiment naming conventions.
+
+Avoid creating separate implementations of the same functionality.
+
+---
+
+# 12. What to do immediately
+
+Start with **Phase 1 only**.
+
+I will provide:
+
+1. `main.py`
+2. `training.py`
+3. All relevant files from `src/attacks/`
+4. Any additional supporting files you identify as necessary.
+
+First, inspect all the provided files and understand the current implementation.
+
+Then propose the new project structure, explaining how the existing training system and attack-generation code will fit into it.
+
+Pay particular attention to integrating `main.py` and `training.py` into a clean, uniform training architecture.
+
+Do not write replacement code yet.
+
+Do not implement the corruption methods yet.
+
+Do not start implementing ViT, new adversarial attacks, poisoning or defenses.
+
+**Wait for my approval of the new structure before continuing.**
+
+The objective is to build a clean, modular, reproducible research framework while preserving the work that has already been completed.
