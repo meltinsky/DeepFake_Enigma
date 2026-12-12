@@ -108,3 +108,6 @@ desktop.ini
 *.temp
 *.bak
 *.log
+
+# Ignore entire folder
+docs/
