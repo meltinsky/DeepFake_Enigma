@@ -188,7 +188,16 @@ def evaluate_robustness(predictor, args, class_order, eval_tag, eval_sha, timing
         return []
 
     if args.limit:
-        groups = {k: v[:2 * args.limit] for k, v in groups.items()}
+        # N images per class in every group (items come ordered by class, so a plain slice would keep one class only)
+        def balanced(items):
+            kept, counts = [], defaultdict(int)
+            for item in items:
+                if counts[item[2]] < args.limit:
+                    counts[item[2]] += 1
+                    kept.append(item)
+            return kept
+
+        groups = {k: balanced(v) for k, v in groups.items()}
 
     # Clean predictions for every source image used by any group, computed once.
     predictor.clean_probs(sorted({item[0] for items in groups.values() for item in items}))

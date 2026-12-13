@@ -1,0 +1,13 @@
+model_tag,architecture,n,accuracy,precision,recall,f1,roc_auc
+resnet50,resnet50,500,1.0000,1.0000,1.0000,1.0000,1.0000
+resnet50_advtrain,resnet50,500,1.0000,1.0000,1.0000,1.0000,1.0000
+resnet50_augmix,resnet50,500,0.9980,0.9960,1.0000,0.9980,0.9999
+resnet50_backdoor_10,resnet50,500,0.9980,1.0000,0.9960,0.9980,0.9999
+resnet50_backdoor_5,resnet50,500,0.9980,1.0000,0.9960,0.9980,1.0000
+resnet50_gaussaug,resnet50,500,0.9960,1.0000,0.9920,0.9960,1.0000
+resnet50_labelflip_10,resnet50,500,0.9840,0.9919,0.9760,0.9839,0.9960
+resnet50_labelflip_30,resnet50,500,0.8780,0.8735,0.8840,0.8787,0.9517
+resnet50_sanitized_backdoor_10,resnet50,500,0.9920,0.9920,0.9920,0.9920,0.9999
+resnet50_sanitized_backdoor_5,resnet50,500,0.9920,0.9920,0.9920,0.9920,0.9997
+resnet50_sanitized_labelflip_10,resnet50,500,0.9960,0.9960,0.9960,0.9960,0.9999
+resnet50_sanitized_labelflip_30,resnet50,500,0.9100,0.8927,0.9320,0.9119,0.9707

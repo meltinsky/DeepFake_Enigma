@@ -119,6 +119,9 @@ def apply_overrides(cfg, args):
         defense.setdefault("augmix", {})["enabled"] = True
     if args.exclude_list is not None:
         cfg["data"]["exclude_list"] = str(args.exclude_list)
+    adversarial = defense.get("adversarial_training") or {}
+    if adversarial.get("enabled") and adversarial.get("time_limit_hours") is not None and args.time_limit_hours is None:
+        cfg["train"]["time_limit_hours"] = adversarial["time_limit_hours"]     # adversarial epochs are much slower
     if args.run_name is not None:
         cfg["output"]["model_dir"] = str(MODELS_DIR / args.run_name)
         cfg["output"]["results_dir"] = str(RESULTS_DIR / "training" / args.run_name)

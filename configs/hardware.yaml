@@ -29,20 +29,21 @@ aliases:
   rtx3060: rtx3060_6gb
 
 profiles:
-  rtx3060_6gb:                  # NVIDIA RTX 3060 Laptop GPU, 6 GB
-    description: Small CUDA GPU (6 GB). Conservative batches and fp16 mixed precision.
+  rtx3060_6gb:
+    description: RTX 3060 Laptop GPU (6 GB). FP16 mixed precision.
     device: cuda
     amp: true
     amp_dtype: float16
-    train_batch_size: {resnet50: 32, vit_b_16: 16}
-    adversarial_training_batch_size: {resnet50: 16, vit_b_16: 8}
+    train_batch_size: {resnet50: 64, vit_b_16: 16}
+    adversarial_training_batch_size: {resnet50: 64, vit_b_16: 8}
     lr_scaling: none
     eval_batch_size: 16
-    num_workers: 4
+    num_workers: 6
     query_batch_size: 25
     parallel_blackbox: true
     cudnn_benchmark: true
     channels_last: true
+
 
   cuda_mid:                     # any CUDA GPU with 10 to 40 GB (RTX 3090/4090, A10, ...)
     description: Mid-size CUDA GPU (10-40 GB).

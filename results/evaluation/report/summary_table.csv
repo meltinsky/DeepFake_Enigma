@@ -1,0 +1,13 @@
+model_tag,clean_accuracy,mean_corruption_accuracy,mean_self_adversarial_accuracy,mean_transfer_adversarial_accuracy,backdoor_asr,backdoor_clean_target_rate,mean_self_attack_success_rate,mean_blackbox_success_rate
+resnet50,1.0000,0.8350,0.1053,,0.0013,0.0013,0.8947,
+resnet50_advtrain,1.0000,0.7750,,0.4965,0.0013,0.0013,,
+resnet50_augmix,0.9980,0.8879,,0.1068,0.0013,0.0013,,
+resnet50_backdoor_10,0.9980,0.7979,,0.1313,0.9893,0.0013,,
+resnet50_backdoor_5,0.9980,0.8389,,0.1223,0.9267,0.0027,,
+resnet50_gaussaug,0.9960,0.8665,,0.1048,0.0013,0.0013,,
+resnet50_labelflip_10,0.9840,0.8622,,0.1137,0.0147,0.0147,,
+resnet50_labelflip_30,0.8780,0.7916,,0.1350,0.1613,0.1600,,
+resnet50_sanitized_backdoor_10,0.9920,0.8190,,0.1107,0.0080,0.0080,,
+resnet50_sanitized_backdoor_5,0.9920,0.8169,,0.1188,0.8613,0.0093,,
+resnet50_sanitized_labelflip_10,0.9960,0.8286,,0.1115,0.0120,0.0120,,
+resnet50_sanitized_labelflip_30,0.9100,0.8044,,0.1220,0.1133,0.1120,,

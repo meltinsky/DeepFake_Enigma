@@ -16,14 +16,14 @@ architectures:
     configurations: [baseline]     # add the others (same names) to also train defenses / poisoned models on the ViT
 
 poisoning:                         # poison rates (percent); their sanitized models use the same rates
-  label_flipping_rates: [5, 10, 20, 30]
-  backdoor_rates: [1, 5, 10]
+  label_flipping_rates: [10, 30]
+  backdoor_rates: [5, 10]
 
-time_limit_hours:                  # total training time per model (summed over resumed sessions)
-  baseline: 2.0
-  default: 1.0
+time_limit_hours:
+  baseline: 1.0
+  default: 0.5
 
-corruption_splits: [train, valid, test]    # every corruption is generated for each of these splits
+corruption_splits: [test]    # every corruption is generated for each of these splits
 white_box_attacks: [fgsm, pgd, bim, mi_fgsm]
 
 verification:
@@ -32,7 +32,7 @@ verification:
   datasets: true                   # verify_poisoning, verify_datasets (corruptions, attacks), raw-data manifest check
 
 evaluation:
-  extra_args: []                   # appended to every evaluate command, e.g. ["--skip-blackbox"] or ["--n-images", "50"]
+  extra_args: ["--limit", "250", "--skip-blackbox", "--skip-efficiency"]   # appended to every evaluate command, e.g. ["--skip-blackbox"] or ["--n-images", "50"]
 
 estimate:                          # python -m src.pipeline.estimate
   assumed_plateau_epochs: 15       # epochs a model is assumed to train before its plateau (the 'expected' time)

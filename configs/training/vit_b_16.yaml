@@ -52,10 +52,22 @@ defense:
   adversarial_training:
     enabled: false
     attack: pgd
-    epsilon_255: 4
-    step_size_255: 1
+    epsilon_255: 8
+    step_size_255: 2
     iterations: 5
     adv_ratio: 0.5
+    epsilon_ramp:
+      enabled: true
+      levels_255: [0.25, 0.5, 1, 2, 4]
+      advance_val_adv_acc: {start: 0.9, end: 0.8}
+      max_epochs_per_level: null
+    time_limit_hours: 3.0
+    init_from: Models/vit_b_16/best.pth
+    lr_factor: 0.2
+    robust_validation: true
+    val_iterations: 10
+    val_stride: 3
+    val_attack_batch: 8
   augmix:
     enabled: false
     severity: 3

@@ -1,0 +1,39 @@
+{
+  "model_tag": "resnet50_augmix",
+  "architecture": "resnet50",
+  "checkpoint": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_augmix\\best.pth",
+  "checkpoint_sha256": "a72221e94b728ea11e990e657ffc2e0ef98d814995090c78e842aa848da40265",
+  "split": "test",
+  "n": 500,
+  "image_size": 256,
+  "evaluated": "2026-12-13T13:40:43",
+  "accuracy": 0.998,
+  "precision": 0.9960159362549801,
+  "recall": 1.0,
+  "f1": 0.998003992015968,
+  "roc_auc": 0.999904,
+  "confusion_matrix": [
+    [
+      249,
+      1
+    ],
+    [
+      0,
+      250
+    ]
+  ],
+  "per_class": {
+    "fake": {
+      "precision": 1.0,
+      "recall": 0.996,
+      "f1": 0.9979959919839679,
+      "support": 250
+    },
+    "real": {
+      "precision": 0.9960159362549801,
+      "recall": 1.0,
+      "f1": 0.998003992015968,
+      "support": 250
+    }
+  }
+}

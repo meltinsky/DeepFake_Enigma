@@ -1,0 +1,2 @@
+eval_model_tag,target_class,patch_size,position,n,n_non_target,attack_success_rate,clean_target_rate,triggered_accuracy,clean_accuracy
+resnet50_labelflip_30,real,4,bottom_right,1500,750,0.161333,0.160000,0.860000,0.860667

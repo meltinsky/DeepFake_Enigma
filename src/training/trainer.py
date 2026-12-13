@@ -97,12 +97,16 @@ def probabilities(outputs, loss_name):
 
 
 def run_epoch(model, loader, criterion, loss_name, device, desc,
-              optimizer=None, scaler=None, amp=False, batch_fn=None, amp_dtype="float16", channels_last=False):
+              optimizer=None, scaler=None, amp=False, batch_fn=None, amp_dtype="float16", channels_last=False,
+              attack_fn=None, batch_stride=1, adv_ratio=None):
     """
     One pass over loader. Trains when an optimizer is given, otherwise evaluates.
 
-    batch_fn(images, labels) -> images optionally rewrites a TRAINING batch (adversarial training);
-    evaluation batches are never modified. Loss and accuracy are accumulated on the device and read once at the end:
+    batch_fn(images, labels) -> images optionally rewrites a TRAINING batch (adversarial training; adv_ratio is the
+    fraction it replaces, used to report the accuracy on the adversarial part alone as result['adv_acc']);
+    evaluation batches are never modified, except by attack_fn (adversarial validation: every evaluated image is
+    replaced by an adversarial example of the current model; batch_stride > 1 evaluates every n-th batch only).
+    Loss and accuracy are accumulated on the device and read once at the end:
     a host synchronization per batch would stall the GPU (same numbers, faster).
     """
     training = optimizer is not None
@@ -111,16 +115,23 @@ def run_epoch(model, loader, criterion, loss_name, device, desc,
     total_loss = torch.zeros((), device=device)
     correct = torch.zeros((), dtype=torch.long, device=device)
     total = 0
+    adv_correct = torch.zeros((), dtype=torch.long, device=device)
+    adv_total = 0
     all_labels, all_probs = [], []
 
     with torch.set_grad_enabled(training):
-        for images, labels in tqdm(loader, desc=desc, leave=False):
+        for batch_index, (images, labels) in enumerate(tqdm(loader, desc=desc, leave=False)):
+            if not training and batch_index % batch_stride:
+                continue
             images = images.to(device, non_blocking=True)
             labels_dev = labels.to(device, non_blocking=True)
             targets = prepare_targets(labels, loss_name, device)
 
             if training and batch_fn is not None:
                 images = batch_fn(images, labels_dev)
+            if not training and attack_fn is not None:
+                with torch.enable_grad():
+                    images = attack_fn(images, labels_dev)
             if channels_last:
                 images = images.contiguous(memory_format=torch.channels_last)
 
@@ -143,11 +154,19 @@ def run_epoch(model, loader, criterion, loss_name, device, desc,
             correct += (preds == labels_dev).sum()
             total += labels.size(0)
 
+            if training and batch_fn is not None and adv_ratio:
+                adv_k = int(round(adv_ratio * labels.size(0)))      # same formula as the adversarial batch function
+                if adv_k:
+                    adv_correct += (preds[:adv_k] == labels_dev[:adv_k]).sum()
+                    adv_total += adv_k
+
             if not training:
                 all_labels.append(labels)
                 all_probs.append(probs)
 
     result = {"loss": float(total_loss) / total, "acc": float(correct) / total}
+    if adv_total:
+        result["adv_acc"] = float(adv_correct) / adv_total
     if not training:
         result["labels"] = torch.cat(all_labels).numpy()
         result["probs"] = torch.cat(all_probs).cpu().numpy()
@@ -239,36 +258,91 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
         {**data_cfg, "gaussian_augmentation": noise_cfg, "augmix": augmix_cfg}, seed + start_epoch
     )
 
+    # Adversarial training can start from a trained baseline (defense.adversarial_training.init_from) instead of the
+    # ImageNet weights: far cheaper and more stable than learning the task and robustness at once.
+    init_path = None
+    if adv_cfg.get("enabled") and adv_cfg.get("init_from") and not resume:
+        candidate = resolve_path(adv_cfg["init_from"])
+        if candidate.exists():
+            init_path = candidate
+        else:
+            print(f"WARNING: adversarial-training init_from {candidate} not found; starting from the configured weights.")
+
     model = create_model(
         name,
-        pretrained=bool(model_cfg.get("pretrained")) and not resume,
+        pretrained=bool(model_cfg.get("pretrained")) and not resume and init_path is None,
         num_classes=int(model_cfg["num_classes"]),
         head_dropout=model_cfg.get("head_dropout"),
         freeze_backbone=bool(model_cfg.get("freeze_backbone")),
         image_size=int(data_cfg["image_size"]),
     ).to(device)
+    optimizer_cfg = train_cfg
+    if init_path is not None:
+        init_obj = torch.load(init_path, map_location="cpu", weights_only=True)
+        model.load_state_dict(init_obj["model_state_dict"] if "model_state_dict" in init_obj else init_obj)
+        lr_factor = float(adv_cfg.get("lr_factor", 1.0))
+        optimizer_cfg = {**train_cfg, "lr": float(train_cfg["lr"]) * lr_factor}
+        print(f"Adversarial training starts from {init_path} (lr {train_cfg['lr']:.3g} x {lr_factor:g})")
     if channels_last:
         model = model.to(memory_format=torch.channels_last)
 
     criterion = build_loss(loss_name, int(model_cfg["num_classes"]))
-    optimizer = build_optimizer(model, train_cfg)
+    optimizer = build_optimizer(model, optimizer_cfg)
     scheduler = build_scheduler(optimizer, train_cfg)
     scaler = make_grad_scaler(use_amp and amp_dtype == "float16")     # bfloat16 needs no loss scaling
 
     batch_fn = None
+    val_attack_fn = None
+    val_stride = 1
+    set_adv_epsilon = None
+    set_val_epsilon = None
+    advance_epsilon = None
+    adv_epsilon = None                  # training epsilon (1/255 units) of the current epoch
+    epochs_at_level = 0                 # epochs already trained at adv_epsilon
+    adv_ratio = None
     if adv_cfg.get("enabled"):
         from src.data.transforms import NORM_PRESETS
-        from src.defenses.adversarial_training import build_adversarial_batch_fn
+        from src.defenses.adversarial_training import (
+            advance_epsilon, advance_threshold, build_adversarial_batch_fn, build_validation_attack_fn,
+            initial_epsilon, ramp_levels,
+        )
 
         mean, std = NORM_PRESETS[data_cfg["norm"]]
+        adv_ratio = float(adv_cfg.get("adv_ratio", 0.5))
         raw_batch_fn = build_adversarial_batch_fn(model, adv_cfg, mean, std, int(model_cfg["num_classes"]))
+        set_adv_epsilon = raw_batch_fn.set_epsilon
+        adv_epsilon = initial_epsilon(adv_cfg)
+        ramp_cfg = adv_cfg.get("epsilon_ramp") or {}
+        if ramp_cfg.get("enabled"):
+            max_level = ramp_cfg.get("max_epochs_per_level")
+            levels = ramp_levels(adv_cfg)
+            targets = [round(advance_threshold(adv_cfg, level), 3) for level in levels[:-1]]
+            forced = f" or after {max_level} epochs per level" if max_level else " (no forced advance)"
+            print(f"Adversarial epsilon curriculum: levels {[round(v, 3) for v in levels]} (/255); a level is left only "
+                  f"once the adversarial validation accuracy at that epsilon has reached its target {targets}{forced}")
+        raw_val_fn = None
+        if adv_cfg.get("robust_validation"):
+            raw_val_fn = build_validation_attack_fn(model, adv_cfg, mean, std, int(model_cfg["num_classes"]))
+            set_val_epsilon = raw_val_fn.set_epsilon
+            val_stride = max(1, int(adv_cfg.get("val_stride", 3)))
+            val_eps = adv_cfg.get("val_epsilon_255")
+            val_eps_text = "the current training epsilon" if val_eps is None else f"{val_eps}/255"
+            print(f"Adversarial validation: PGD eps = {val_eps_text}, {adv_cfg.get('val_iterations', 10)} iterations on "
+                  f"1 of every {val_stride} validation batches; best.pth = best mean of clean and adversarial "
+                  f"validation accuracy within the current epsilon level")
         if use_amp and amp_dtype == "bfloat16":
             # bf16 has the range of fp32, so the attack's input gradients do not underflow; fp16 would need loss scaling.
             def batch_fn(images, labels):
                 with autocast_ctx(device, True, "bfloat16"):
                     return raw_batch_fn(images, labels)
+
+            if raw_val_fn is not None:
+                def val_attack_fn(images, labels):
+                    with autocast_ctx(device, True, "bfloat16"):
+                        return raw_val_fn(images, labels)
         else:
             batch_fn = raw_batch_fn
+            val_attack_fn = raw_val_fn
 
     # Stopping rules. Plateau: no meaningful gain for `patience` epochs, but never before min_epochs AND min_minutes of
     # training (so a short run is never cut off). Time limit: total training time of the model, summed over resumed
@@ -283,6 +357,7 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
     time_limit = None if time_limit_hours in (None, 0) else 3600.0 * float(time_limit_hours)
 
     best_val_acc, best_epoch, best_metrics = float("-inf"), 0, None
+    best_score = float("-inf")          # selection score: clean val acc, or mean of clean and adversarial val acc
     plateau_acc, plateau_loss = float("-inf"), float("inf")
     epochs_without_improvement = 0
     elapsed_before = 0.0
@@ -296,6 +371,10 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
         if state.get("scaler_state_dict"):
             scaler.load_state_dict(state["scaler_state_dict"])
         best_val_acc = state["best_val_acc"]
+        best_score = state.get("best_score", best_val_acc)
+        if adv_epsilon is not None:
+            adv_epsilon = float(state.get("adv_epsilon") or adv_epsilon)
+            epochs_at_level = int(state.get("epochs_at_level") or 0)
         best_epoch = state["best_epoch"]
         best_metrics = state["best_metrics"]
         plateau_acc = state.get("plateau_val_acc", best_val_acc)
@@ -335,25 +414,44 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
     write_state("running")
 
     for epoch in range(start_epoch + 1, epochs + 1):
-        if time_limit is not None and elapsed_seconds() >= time_limit:
+        # With adversarial training no epoch is started that would not fit in the limit (epochs are long).
+        next_epoch_fits = not (adv_cfg.get("enabled") and history
+                               and elapsed_seconds() + history[-1]["epoch_seconds"] > (time_limit or float("inf")))
+        if time_limit is not None and (elapsed_seconds() >= time_limit or not next_epoch_fits):
             stop_reason = "time_limit"
             print(f"Time limit reached ({elapsed_seconds() / 3600:.2f} h of {time_limit / 3600:g} h): stopping at the "
                   f"last checkpoint (epoch {epoch - 1}). Continue later with --resume --time-limit-hours <more>.")
             break
 
         t0 = time.time()
+        if set_adv_epsilon is not None:
+            set_adv_epsilon(adv_epsilon)
+            if set_val_epsilon is not None:
+                set_val_epsilon(adv_epsilon)
+            print(f"Epoch {epoch}: adversarial training epsilon {adv_epsilon:.2f}/255 "
+                  f"(epoch {epochs_at_level + 1} at this level; target adversarial validation accuracy "
+                  f"{advance_threshold(adv_cfg, adv_epsilon):.3f})")
         train = run_epoch(model, train_loader, criterion, loss_name, device,
                           f"Epoch {epoch}/{epochs} train", optimizer, scaler, use_amp, batch_fn, amp_dtype,
-                          channels_last)
+                          channels_last, adv_ratio=adv_ratio)
         train_seconds = time.time() - t0
         val = run_epoch(model, val_loader, criterion, loss_name, device,
                         f"Epoch {epoch}/{epochs} valid", amp=use_amp, amp_dtype=amp_dtype,
                         channels_last=channels_last)
         val_metrics = classification_metrics(val["labels"], val["probs"])
 
+        adv_val = None
+        score, sched_loss = val_metrics["accuracy"], val["loss"]
+        if val_attack_fn is not None:
+            adv_val = run_epoch(model, val_loader, criterion, loss_name, device,
+                                f"Epoch {epoch}/{epochs} adv-valid", amp=use_amp, amp_dtype=amp_dtype,
+                                channels_last=channels_last, attack_fn=val_attack_fn, batch_stride=val_stride)
+            score = 0.5 * (val_metrics["accuracy"] + adv_val["acc"])
+            sched_loss = 0.5 * (val["loss"] + adv_val["loss"])
+
         lr = optimizer.param_groups[0]["lr"]
         if isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
-            scheduler.step(val["loss"])
+            scheduler.step(sched_loss)
         elif scheduler is not None:
             scheduler.step()
 
@@ -368,32 +466,56 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
             "val_seconds": round(time.time() - t0 - train_seconds, 1),
             "elapsed_seconds": round(elapsed_seconds(), 1),
         }
+        if adv_val is not None:
+            row.update({"val_adv_loss": adv_val["loss"], "val_adv_acc": adv_val["acc"], "val_score": score})
+        if adv_epsilon is not None:
+            row["adv_epsilon_255"] = adv_epsilon
+            if "adv_acc" in train:
+                row["train_adv_acc"] = train["adv_acc"]
         history.append(row)
         write_history(experiment_dir / "history.csv", history)
 
         print(
             f"Epoch [{epoch}/{epochs}] | "
             f"Train Loss: {train['loss']:.4f}, Train Acc: {train['acc']:.4f} | "
-            f"Val Loss: {val['loss']:.4f}, Val Acc: {val_metrics['accuracy']:.4f} | "
-            f"P: {val_metrics['precision']:.4f} R: {val_metrics['recall']:.4f} "
+            + (f"Train Adv Acc: {train['adv_acc']:.4f} | " if "adv_acc" in train else "")
+            + f"Val Loss: {val['loss']:.4f}, Val Acc: {val_metrics['accuracy']:.4f} | "
+            + (f"Adv Val Acc: {adv_val['acc']:.4f} (score {score:.4f}) | " if adv_val is not None else "")
+            + f"P: {val_metrics['precision']:.4f} R: {val_metrics['recall']:.4f} "
             f"F1: {val_metrics['f1']:.4f} | {row['epoch_seconds']:.0f} s"
         )
 
-        if val_metrics["accuracy"] > best_val_acc:
+        if score > best_score:
+            best_score = score
             best_val_acc, best_epoch, best_metrics = val_metrics["accuracy"], epoch, val_metrics
             save_checkpoint(best_path, {
                 "model": name, "epoch": epoch, "val_acc": best_val_acc,
                 "model_state_dict": model.state_dict(),
             })
-            print(f"--> Saved new best model (Val Acc: {best_val_acc:.4f})")
+            print(f"--> Saved new best model (Val Acc: {best_val_acc:.4f}"
+                  + (f", Adv Val Acc: {adv_val['acc']:.4f}" if adv_val is not None else "") + ")")
 
-        # Plateau bookkeeping: a gain in accuracy OR in validation loss resets the patience.
-        if val_metrics["accuracy"] > plateau_acc + min_delta or val["loss"] < plateau_loss * (1.0 - loss_delta):
-            plateau_acc = max(plateau_acc, val_metrics["accuracy"])
-            plateau_loss = min(plateau_loss, val["loss"])
+        # Plateau bookkeeping: a gain in the score (accuracy) OR in validation loss resets the patience.
+        if score > plateau_acc + min_delta or sched_loss < plateau_loss * (1.0 - loss_delta):
+            plateau_acc = max(plateau_acc, score)
+            plateau_loss = min(plateau_loss, sched_loss)
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
+
+        if advance_epsilon is not None:
+            previous_epsilon = adv_epsilon
+            adv_epsilon, epochs_at_level, reason = advance_epsilon(
+                adv_cfg, adv_epsilon, epochs_at_level, adv_val["acc"] if adv_val is not None else train.get("adv_acc"))
+            if reason:
+                print(f"--> Epsilon {previous_epsilon:g}/255 "
+                      + ("learned" if reason == "learned" else "not learned after the maximum number of epochs")
+                      + f": the next epoch trains with {adv_epsilon:g}/255")
+                # Scores of different epsilons are not comparable: best.pth is chosen within the current level, so the
+                # first epoch of the new level replaces it (and the plateau counters restart).
+                best_score = float("-inf")
+                plateau_acc, plateau_loss = float("-inf"), float("inf")
+                epochs_without_improvement = 0
 
         save_checkpoint(last_path, {
             "model": name, "epoch": epoch, "experiment": experiment_dir.name,
@@ -402,6 +524,8 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
             "scheduler_state_dict": scheduler.state_dict() if scheduler is not None else None,
             "scaler_state_dict": scaler.state_dict() if use_amp else None,
             "best_val_acc": best_val_acc, "best_epoch": best_epoch, "best_metrics": best_metrics,
+            "best_score": best_score,
+            "adv_epsilon": adv_epsilon, "epochs_at_level": epochs_at_level,
             "plateau_val_acc": plateau_acc, "plateau_val_loss": plateau_loss,
             "epochs_without_improvement": epochs_without_improvement,
             "elapsed_seconds": elapsed_seconds(),
@@ -410,7 +534,8 @@ def run_training(cfg, resume=False, overwrite=False, device=None):
         write_state("running")
 
         if (patience is not None and epochs_without_improvement >= int(patience)
-                and epoch >= min_epochs and elapsed_seconds() >= min_seconds):
+                and epoch >= min_epochs and elapsed_seconds() >= min_seconds
+                and (adv_epsilon is None or adv_epsilon >= float(adv_cfg["epsilon_255"]))):     # not before the final epsilon
             stop_reason = "plateau"
             print(f"Plateau: no meaningful improvement for {epochs_without_improvement} epochs "
                   f"(after {elapsed_seconds() / 60:.0f} min): stopping.")

@@ -1,0 +1,4 @@
+eval_model_tag,eval_checkpoint_sha256,attack,oracle,epsilon_255,max_queries,split,n,n_attacked,clean_accuracy,adversarial_accuracy,attack_success_rate,attack_success_rate_within_eps,mean_queries,median_queries,mean_queries_successful,mean_linf_255,mean_l2,mean_time_seconds
+resnet50_advtrain,b10967013b49c605559fa909d353cd7dd7a853e4afbcf4b5fd0c16450476c785,FD,score,8,300,test,30,30,1.000000,0.833333,0.166667,0.166667,295.70,300.0,274.200000,8.000000,8.167531,1.153933
+resnet50_advtrain,b10967013b49c605559fa909d353cd7dd7a853e4afbcf4b5fd0c16450476c785,NES,score,8,300,test,30,30,1.000000,0.500000,0.500000,0.500000,171.10,179.5,47.200000,4.400000,5.130264,1.182167
+resnet50_advtrain,b10967013b49c605559fa909d353cd7dd7a853e4afbcf4b5fd0c16450476c785,Boundary,label,8,300,test,30,30,1.000000,0.000000,1.000000,0.000000,299.00,299.0,299.000000,70.633333,45.491784,3.037533

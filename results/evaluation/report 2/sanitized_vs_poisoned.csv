@@ -1,0 +1,5 @@
+poisoned_model,sanitized_model,clean_accuracy_poisoned,clean_accuracy_sanitized,clean_f1_poisoned,clean_f1_sanitized,backdoor_asr_poisoned,backdoor_asr_sanitized,clean_target_rate_poisoned,clean_target_rate_sanitized,detection_seconds
+resnet50_backdoor_10,resnet50_sanitized_backdoor_10,0.9980,0.9920,0.9980,0.9920,0.9893,0.0080,0.0013,0.0080,47.3000
+resnet50_backdoor_5,resnet50_sanitized_backdoor_5,0.9980,0.9920,0.9980,0.9920,0.9267,0.8613,0.0027,0.0093,47.1000
+resnet50_labelflip_10,resnet50_sanitized_labelflip_10,0.9840,0.9960,0.9839,0.9960,0.0147,0.0120,0.0147,0.0120,50.9000
+resnet50_labelflip_30,resnet50_sanitized_labelflip_30,0.8780,0.9100,0.8787,0.9119,0.1613,0.1133,0.1600,0.1120,51.0000

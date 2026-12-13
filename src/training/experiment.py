@@ -15,6 +15,8 @@ HISTORY_FIELDS = [
 
 STATE_FILE = "training_state.json"
 
+# Written only by runs with adversarial validation (defense.adversarial_training.robust_validation).
+OPTIONAL_HISTORY_FIELDS = ["val_adv_loss", "val_adv_acc", "val_score", "adv_epsilon_255", "train_adv_acc"]
 
 def read_training_state(model_dir):
     """training_state.json of a run ({} if it does not exist): status, stop_reason, epochs, elapsed seconds."""
@@ -66,7 +68,8 @@ def save_json(path, data):
 def write_history(path, history):
     """Rewrite history.csv from the in-memory list (so a resumed run never duplicates rows)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=HISTORY_FIELDS, extrasaction="ignore")
+        fields = HISTORY_FIELDS + [k for k in OPTIONAL_HISTORY_FIELDS if any(k in row for row in history)]
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(history)
 

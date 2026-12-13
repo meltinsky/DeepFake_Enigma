@@ -56,10 +56,36 @@ defense:
   adversarial_training:
     enabled: false
     attack: pgd                 # fgsm | pgd (computed against the current model, L-infinity)
-    epsilon_255: 4
-    step_size_255: 1            # pgd only
+    epsilon_255: 8              # same as the largest epsilon used in the evaluation
+    step_size_255: 2            # pgd only
     iterations: 5               # pgd only; a step costs about (1 + iterations * adv_ratio) x more
-    adv_ratio: 0.5              # fraction of each batch replaced by adversarial examples
+    adv_ratio: 0.6             # fraction of each batch replaced by adversarial examples
+    # Epsilon curriculum over the levels below (1/255 units): it starts BELOW 1/255 and the steps grow, so it gets harder
+    # faster. A level is left ONLY once the accuracy on the adversarially attacked validation images (at the CURRENT
+    # epsilon; val_adv_acc in the log / history.csv) has reached its target at least once. The target decreases linearly
+    # from `start` (first level, easiest) to `end` (last level that has a target); a plain number is the same target for
+    # every level. max_epochs_per_level (null = never) optionally forces the step after that many epochs. The last level
+    # is epsilon_255. The PGD step scales with epsilon (step_size_255 / epsilon_255 of the final values). best.pth is
+    # chosen within the current level. No plateau stop before the final epsilon is reached. Without levels_255:
+    # start_255 + step_255 steps.
+    epsilon_ramp:
+      enabled: true
+      levels_255: [0.25, 0.5, 1, 2, 4]
+      advance_val_adv_acc: {start: 0.6, end: 0.5}
+      max_epochs_per_level: null
+    # Time limit for adversarial training only (replaces train.time_limit_hours unless --time-limit-hours is given). No
+    # epoch is started that would not fit in it, so training never exceeds it.
+    time_limit_hours: 16
+    # Fine-tune the trained baseline instead of starting from ImageNet (falls back to ImageNet with a warning if the
+    # file does not exist). lr_factor multiplies train.lr in that case.
+    init_from: Models/resnet50/best.pth
+    lr_factor: 0.2
+    # Validate also on PGD examples of the current model and select best.pth by the mean of clean and adversarial
+    # validation accuracy (otherwise the epoch closest to the baseline always wins). false = old behaviour.
+    robust_validation: true
+    val_iterations: 10          # val_epsilon_255 (default: the current training epsilon), val_step_255 (default: epsilon / 4)
+    val_stride: 3               # attack 1 of every N validation batches (about 500 of the 1500 images)
+    val_attack_batch: 16        # the validation attack runs in chunks of this many images (bounds GPU memory)
   augmix:
     enabled: false              # corruption-oriented augmentation (src/defenses/augmix.py); --augmix
     severity: 3                 # 1-10, strength of each augmentation operation

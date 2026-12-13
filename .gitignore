@@ -62,7 +62,6 @@ weights/
 runs/
 outputs/
 logs/
-/results/
 experiments/
 
 # TensorBoard
@@ -109,5 +108,4 @@ desktop.ini
 *.bak
 *.log
 
-# Ignore entire folder
-docs/
+/docs

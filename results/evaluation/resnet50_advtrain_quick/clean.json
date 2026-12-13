@@ -1,0 +1,39 @@
+{
+  "model_tag": "resnet50_advtrain_quick",
+  "architecture": "resnet50",
+  "checkpoint": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_advtrain\\snapshot.pth",
+  "checkpoint_sha256": "7a006e22b2c2465a4d6fa15add53c61def9e6ada1243fd8e832d19e2e1a17369",
+  "split": "test",
+  "n": 500,
+  "image_size": 256,
+  "evaluated": "2026-12-13T21:25:57",
+  "accuracy": 0.952,
+  "precision": 0.9669421487603306,
+  "recall": 0.936,
+  "f1": 0.9512195121951219,
+  "roc_auc": 0.9928159999999999,
+  "confusion_matrix": [
+    [
+      242,
+      8
+    ],
+    [
+      16,
+      234
+    ]
+  ],
+  "per_class": {
+    "fake": {
+      "precision": 0.937984496124031,
+      "recall": 0.968,
+      "f1": 0.952755905511811,
+      "support": 250
+    },
+    "real": {
+      "precision": 0.9669421487603306,
+      "recall": 0.936,
+      "f1": 0.9512195121951219,
+      "support": 250
+    }
+  }
+}

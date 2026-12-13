@@ -1,0 +1,13 @@
+{
+  "model_tag": "resnet50_backdoor_5",
+  "checkpoint_sha256": "8f8b8c9faa9065d2aea40035b06572d03aed00bd7e08edfb5f9e2e4b77aa90f9",
+  "split": "test",
+  "adversarial_sources": [
+    "BIM/resnet50",
+    "FGSM/resnet50",
+    "MI_FGSM/resnet50",
+    "PGD/resnet50"
+  ],
+  "seconds": 199.2,
+  "finished": "2026-12-13T13:29:28"
+}

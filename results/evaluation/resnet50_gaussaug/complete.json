@@ -1,0 +1,13 @@
+{
+  "model_tag": "resnet50_gaussaug",
+  "checkpoint_sha256": "9d0532f61f5ec9df747c27b2d872ee7732a5827f3bb11e27f04b1c2b437e0c87",
+  "split": "test",
+  "adversarial_sources": [
+    "BIM/resnet50",
+    "FGSM/resnet50",
+    "MI_FGSM/resnet50",
+    "PGD/resnet50"
+  ],
+  "seconds": 203.9,
+  "finished": "2026-12-13T13:39:57"
+}

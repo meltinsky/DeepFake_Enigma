@@ -1,0 +1,2 @@
+eval_model_tag,target_class,patch_size,position,n,n_non_target,attack_success_rate,clean_target_rate,triggered_accuracy,clean_accuracy
+resnet50_sanitized_backdoor_10,real,4,bottom_right,1500,750,0.008000,0.008000,0.994667,0.994667

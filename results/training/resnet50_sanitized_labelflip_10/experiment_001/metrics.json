@@ -1,0 +1,168 @@
+{
+  "experiment": "experiment_001",
+  "model": "resnet50",
+  "seed": 42,
+  "device": "cuda",
+  "hardware_profile": "rtx3060_6gb",
+  "torch_version": "2.11.0+cu128",
+  "python_version": "3.10.22",
+  "started": "2026-12-13T11:47:35",
+  "finished": "2026-12-13T12:34:50",
+  "epochs_completed": 20,
+  "stopped_early": true,
+  "stop_reason": "time_limit",
+  "training_seconds": 4039.3,
+  "class_to_idx": {
+    "fake": 0,
+    "real": 1
+  },
+  "train_samples": 5500,
+  "val_samples": 1500,
+  "best_epoch": 19,
+  "best_val_acc": 0.9853333333333333,
+  "best_val_metrics": {
+    "accuracy": 0.9853333333333333,
+    "precision": 0.9827586206896551,
+    "recall": 0.988,
+    "f1": 0.9853723404255319,
+    "roc_auc": 0.9989279999999999,
+    "confusion_matrix": [
+      [
+        737,
+        13
+      ],
+      [
+        9,
+        741
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 0.9879356568364611,
+        "recall": 0.9826666666666667,
+        "f1": 0.9852941176470589,
+        "support": 750
+      },
+      "real": {
+        "precision": 0.9827586206896551,
+        "recall": 0.988,
+        "f1": 0.9853723404255319,
+        "support": 750
+      }
+    }
+  },
+  "last_val_metrics": {
+    "accuracy": 0.9813333333333333,
+    "precision": 0.9865229110512129,
+    "recall": 0.976,
+    "f1": 0.9812332439678284,
+    "roc_auc": 0.9988133333333333,
+    "confusion_matrix": [
+      [
+        740,
+        10
+      ],
+      [
+        18,
+        732
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 0.9762532981530343,
+        "recall": 0.9866666666666667,
+        "f1": 0.9814323607427056,
+        "support": 750
+      },
+      "real": {
+        "precision": 0.9865229110512129,
+        "recall": 0.976,
+        "f1": 0.9812332439678284,
+        "support": 750
+      }
+    }
+  },
+  "checkpoints": {
+    "best": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_sanitized_labelflip_10\\best.pth",
+    "last": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_sanitized_labelflip_10\\last.pth"
+  },
+  "config": {
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "freeze_backbone": false,
+      "num_classes": 1,
+      "head_dropout": 0.3
+    },
+    "data": {
+      "train_root": "Data\\Poisoned_dat\\Label_Flipping\\rate_10",
+      "image_size": 256,
+      "interpolation": "bilinear",
+      "norm": "imagenet",
+      "batch_size": 64,
+      "num_workers": 6,
+      "horizontal_flip": 0.5,
+      "color_jitter": 0.1,
+      "limit_per_class": null,
+      "exclude_list": "Data\\Sanitized_dat\\Label_Flipping\\rate_10\\suspects.csv"
+    },
+    "train": {
+      "epochs": 100,
+      "time_limit_hours": 1.08458,
+      "early_stopping": {
+        "patience": 4,
+        "min_delta": 0.002,
+        "loss_rel_delta": 0.01,
+        "min_epochs": 6,
+        "min_minutes": 10
+      },
+      "seed": 42,
+      "loss": "bce_with_logits",
+      "optimizer": "adamw",
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "scheduler": {
+        "name": "plateau",
+        "factor": 0.5,
+        "patience": 2
+      },
+      "amp": true,
+      "amp_dtype": "float16",
+      "cudnn_benchmark": true,
+      "channels_last": true
+    },
+    "output": {
+      "model_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_sanitized_labelflip_10",
+      "results_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\results\\training\\resnet50_sanitized_labelflip_10"
+    },
+    "defense": {
+      "gaussian_augmentation": {
+        "enabled": false,
+        "sigmas_255": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "probability": 0.5
+      },
+      "adversarial_training": {
+        "enabled": false,
+        "attack": "pgd",
+        "epsilon_255": 4,
+        "step_size_255": 1,
+        "iterations": 3,
+        "adv_ratio": 0.3
+      },
+      "augmix": {
+        "enabled": false,
+        "severity": 3,
+        "mixture_width": 3,
+        "chain_depth": -1,
+        "alpha": 1.0,
+        "all_ops": false
+      }
+    },
+    "hardware_profile": "rtx3060_6gb"
+  }
+}

@@ -1,0 +1,381 @@
+{
+ "created": "2026-12-12T20:58:31",
+ "profile": "rtx3060_6gb",
+ "models": "resnet",
+ "steps": {
+  "setup/raw_manifest": {
+   "low": 5,
+   "expected": 7,
+   "high": 11
+  },
+  "setup/split": {
+   "low": 21,
+   "expected": 30,
+   "high": 45
+  },
+  "verify/smoke_training_resnet50": {
+   "low": 126,
+   "expected": 180,
+   "high": 270
+  },
+  "verify/unit_tests": {
+   "low": 42,
+   "expected": 60,
+   "high": 90
+  },
+  "data/poison_label_flipping_5_10_20_30": {
+   "low": 602,
+   "expected": 860,
+   "high": 1290
+  },
+  "data/poison_backdoor_1_5_10": {
+   "low": 518,
+   "expected": 740,
+   "high": 1110
+  },
+  "verify/poisoning": {
+   "low": 420,
+   "expected": 600,
+   "high": 900
+  },
+  "data/corruption_gaussian": {
+   "low": 204,
+   "expected": 291,
+   "high": 437
+  },
+  "data/corruption_gaussian_blur": {
+   "low": 126,
+   "expected": 180,
+   "high": 269
+  },
+  "data/corruption_jpeg": {
+   "low": 98,
+   "expected": 141,
+   "high": 211
+  },
+  "data/corruption_brightness": {
+   "low": 114,
+   "expected": 164,
+   "high": 245
+  },
+  "data/corruption_contrast": {
+   "low": 112,
+   "expected": 159,
+   "high": 239
+  },
+  "data/corruption_motion_blur": {
+   "low": 110,
+   "expected": 157,
+   "high": 236
+  },
+  "data/corruption_occlusion": {
+   "low": 126,
+   "expected": 179,
+   "high": 269
+  },
+  "verify/corruptions": {
+   "low": 420,
+   "expected": 600,
+   "high": 900
+  },
+  "train/resnet50": {
+   "low": 1202,
+   "expected": 1202,
+   "high": 3633
+  },
+  "train/resnet50_labelflip_5": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "train/resnet50_labelflip_10": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "train/resnet50_labelflip_20": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "train/resnet50_labelflip_30": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "train/resnet50_backdoor_1": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "train/resnet50_backdoor_5": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "train/resnet50_backdoor_10": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "train/resnet50_advtrain": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1153
+  },
+  "train/resnet50_gaussaug": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "train/resnet50_augmix": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "sanitize/resnet50_backdoor_1": {
+   "low": 514,
+   "expected": 734,
+   "high": 1101
+  },
+  "train/resnet50_sanitized_backdoor_1": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "sanitize/resnet50_backdoor_5": {
+   "low": 138,
+   "expected": 197,
+   "high": 295
+  },
+  "train/resnet50_sanitized_backdoor_5": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "sanitize/resnet50_backdoor_10": {
+   "low": 138,
+   "expected": 197,
+   "high": 295
+  },
+  "train/resnet50_sanitized_backdoor_10": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "sanitize/resnet50_labelflip_5": {
+   "low": 514,
+   "expected": 734,
+   "high": 1101
+  },
+  "train/resnet50_sanitized_labelflip_5": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "sanitize/resnet50_labelflip_10": {
+   "low": 138,
+   "expected": 197,
+   "high": 295
+  },
+  "train/resnet50_sanitized_labelflip_10": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "sanitize/resnet50_labelflip_20": {
+   "low": 514,
+   "expected": 734,
+   "high": 1101
+  },
+  "train/resnet50_sanitized_labelflip_20": {
+   "low": 1207,
+   "expected": 1207,
+   "high": 3633
+  },
+  "sanitize/resnet50_labelflip_30": {
+   "low": 138,
+   "expected": 197,
+   "high": 295
+  },
+  "train/resnet50_sanitized_labelflip_30": {
+   "low": 1080,
+   "expected": 1080,
+   "high": 1113
+  },
+  "attack/resnet50/fgsm": {
+   "low": 101,
+   "expected": 145,
+   "high": 217
+  },
+  "attack/resnet50/pgd": {
+   "low": 240,
+   "expected": 343,
+   "high": 515
+  },
+  "attack/resnet50/bim": {
+   "low": 240,
+   "expected": 343,
+   "high": 515
+  },
+  "attack/resnet50/mi_fgsm": {
+   "low": 240,
+   "expected": 343,
+   "high": 515
+  },
+  "verify/adversarial": {
+   "low": 420,
+   "expected": 600,
+   "high": 900
+  },
+  "evaluate/resnet50": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_labelflip_5": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_labelflip_10": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_labelflip_20": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_labelflip_30": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_backdoor_1": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_backdoor_5": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_backdoor_10": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_advtrain": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_gaussaug": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_augmix": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_sanitized_backdoor_1": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_sanitized_backdoor_5": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_sanitized_backdoor_10": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_sanitized_labelflip_5": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_sanitized_labelflip_10": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "evaluate/resnet50_sanitized_labelflip_20": {
+   "low": 4004,
+   "expected": 5720,
+   "high": 8580
+  },
+  "evaluate/resnet50_sanitized_labelflip_30": {
+   "low": 76,
+   "expected": 108,
+   "high": 162
+  },
+  "report": {
+   "low": 210,
+   "expected": 300,
+   "high": 450
+  },
+  "verify/raw_manifest": {
+   "low": 5,
+   "expected": 7,
+   "high": 11
+  },
+  "data/poison_label_flipping_10_30": {
+   "low": 308,
+   "expected": 440,
+   "high": 660
+  },
+  "data/poison_backdoor_5_10": {
+   "low": 371,
+   "expected": 530,
+   "high": 795
+  }
+ },
+ "warnings": [],
+ "measured": {
+  "resnet50": {
+   "train_step_s": 0.1359251799993217,
+   "adversarial_step_s": 0.15765686000231655,
+   "loader_s_per_batch": {
+    "plain": 0.012393549999978859,
+    "gaussian": 0.026091889999224804,
+    "augmix": 0.06898883000103524,
+    "adversarial": 0.006196774999989429
+   },
+   "batch": 32,
+   "adversarial_batch": 16,
+   "epoch_s": {
+    "plain": 33.4,
+    "gaussian": 33.4,
+    "augmix": 33.4,
+    "adversarial": 72.7
+   },
+   "inference_ips": 413.8,
+   "gradient_ips": 204.0,
+   "blackbox_seconds_per_model": 45
+  },
+  "shared": {
+   "n_train": 7000,
+   "n_valid": 1500,
+   "n_test": 1500,
+   "file_loading_ips": 5464.7,
+   "corruption_seconds_per_image": {
+    "gaussian": 0.17484103333360204,
+    "gaussian_blur": 0.1077343333333071,
+    "jpeg": 0.08439433333357253,
+    "brightness": 0.09813553333515301,
+    "contrast": 0.09561183333183483,
+    "motion_blur": 0.09442558333345612,
+    "occlusion": 0.10767080000126346
+   }
+  }
+ }
+}

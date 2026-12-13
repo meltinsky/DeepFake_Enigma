@@ -1,0 +1,5 @@
+method,rate_percent,feature_source,images,suspects,suspect_fraction,poisoned_images,precision,recall,detection_seconds
+backdoor,10.0,checkpoint,7000,705,0.1007,700,0.9801,0.9871,47.3
+backdoor,5.0,checkpoint,7000,0,0.0000,350,,0.0000,47.1
+label_flipping,10.0,imagenet,7000,1500,0.2143,700,0.3387,0.7257,50.9
+label_flipping,30.0,imagenet,7000,2846,0.4066,2100,0.4543,0.6157,51.0

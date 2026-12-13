@@ -1,0 +1,15 @@
+{
+  "model_tag": "resnet50_advtrain",
+  "parameters": 23510081,
+  "parameters_millions": 23.51,
+  "size_fp32_mb": 89.68,
+  "checkpoint_file_mb": 89.99,
+  "input_size": 256,
+  "device": "cuda",
+  "batch_size": 16,
+  "inference_ms_per_image_fp32": 2.291,
+  "latency_ms_single_image_fp32": 10.338,
+  "peak_inference_memory_mb": 342.4,
+  "inference_ms_per_image_fp16": 1.314,
+  "gflops_per_image": 10.677
+}

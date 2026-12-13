@@ -1,0 +1,172 @@
+{
+  "experiment": "experiment_001",
+  "model": "resnet50",
+  "seed": 42,
+  "device": "cuda",
+  "hardware_profile": "rtx3060_6gb",
+  "torch_version": "2.11.0+cu128",
+  "python_version": "3.10.22",
+  "started": "2026-12-13T17:09:06",
+  "finished": "2026-12-13T17:10:47",
+  "epochs_completed": 1,
+  "stopped_early": false,
+  "stop_reason": "max_epochs",
+  "training_seconds": 100.5,
+  "class_to_idx": {
+    "fake": 0,
+    "real": 1
+  },
+  "train_samples": 32,
+  "val_samples": 32,
+  "best_epoch": 1,
+  "best_val_acc": 1.0,
+  "best_val_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        16,
+        0
+      ],
+      [
+        0,
+        16
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "real": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      }
+    }
+  },
+  "last_val_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        16,
+        0
+      ],
+      [
+        0,
+        16
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "real": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      }
+    }
+  },
+  "checkpoints": {
+    "best": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\_smoke_adv\\best.pth",
+    "last": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\_smoke_adv\\last.pth"
+  },
+  "config": {
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "freeze_backbone": false,
+      "num_classes": 1,
+      "head_dropout": 0.3
+    },
+    "data": {
+      "train_root": "Data/Raw_dat/rvf10k",
+      "image_size": 256,
+      "interpolation": "bilinear",
+      "norm": "imagenet",
+      "batch_size": 64,
+      "num_workers": 6,
+      "horizontal_flip": 0.5,
+      "color_jitter": 0.1,
+      "limit_per_class": 16
+    },
+    "train": {
+      "epochs": 1,
+      "time_limit_hours": 1.0,
+      "seed": 42,
+      "loss": "bce_with_logits",
+      "optimizer": "adamw",
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "scheduler": {
+        "name": "plateau",
+        "factor": 0.5,
+        "patience": 2
+      },
+      "amp": true,
+      "early_stopping": {
+        "patience": 6,
+        "min_delta": 0.001,
+        "loss_rel_delta": 0.005,
+        "min_epochs": 8,
+        "min_minutes": 20
+      },
+      "amp_dtype": "float16",
+      "cudnn_benchmark": true,
+      "channels_last": true
+    },
+    "output": {
+      "model_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\_smoke_adv",
+      "results_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\results\\training\\_smoke_adv"
+    },
+    "defense": {
+      "gaussian_augmentation": {
+        "enabled": false,
+        "sigmas_255": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "probability": 0.5
+      },
+      "adversarial_training": {
+        "enabled": true,
+        "attack": "pgd",
+        "epsilon_255": 8,
+        "step_size_255": 2,
+        "iterations": 5,
+        "adv_ratio": 0.5,
+        "init_from": "Models/resnet50/best.pth",
+        "lr_factor": 0.2,
+        "robust_validation": true,
+        "val_iterations": 10,
+        "val_stride": 3
+      },
+      "augmix": {
+        "enabled": false,
+        "severity": 3,
+        "mixture_width": 3,
+        "chain_depth": -1,
+        "alpha": 1.0,
+        "all_ops": false
+      }
+    },
+    "hardware_profile": "rtx3060_6gb"
+  }
+}

@@ -25,6 +25,7 @@ import contextlib
 import io
 import json
 import math
+import os
 import sys
 import tempfile
 import time
@@ -162,8 +163,6 @@ def measure_inference(arch, device, batch, query_batch):
 
 def measure_file_loading(batch, workers):
     """Images / s the data loader can decode from the test (or valid) PNG/JPEG files; None if there is no data."""
-    from torch.utils.data import DataLoader
-
     from src.evaluation.evaluate import ImageDataset
 
     try:
@@ -172,11 +171,15 @@ def measure_file_loading(batch, workers):
         records = discover_images(["valid"], limit=48, full_valid=True)
     if not records:
         return None
-    loader = DataLoader(ImageDataset([str(r["path"]) for r in records], 256, "bilinear"), batch_size=batch,
-                        num_workers=workers)
+    # Decode in this process and scale by the number of workers: timing a DataLoader over so few images mostly measured
+    # the start-up of the worker processes (several seconds on Windows) and gave a throughput far below the real one.
+    dataset = ImageDataset([str(r["path"]) for r in records], 256, "bilinear")
+    dataset[0]                                  # imports and caches are warmed up outside the timing
     started = time.perf_counter()
-    count = sum(len(b) for b in loader)
-    return count / (time.perf_counter() - started)
+    for i in range(1, len(dataset)):
+        dataset[i]
+    per_image = (time.perf_counter() - started) / max(len(dataset) - 1, 1)
+    return max(1, min(workers, os.cpu_count() or 1)) / per_image
 
 
 def measure_corruptions(keys):
@@ -288,6 +291,19 @@ def estimate(cfg, profile, device, models="resnet", quick=False):
 
     bb = attacks["blackbox"]
     max_q, n_images = int(bb["max_queries"]), int(bb["n_images"])
+
+    # evaluation.extra_args of configs/pipeline.yaml change what every evaluate step does
+    eval_extra = [str(a) for a in (cfg.get("evaluation") or {}).get("extra_args") or []]
+
+    def eval_flag(name):
+        return int(eval_extra[eval_extra.index(name) + 1]) if name in eval_extra and \
+            eval_extra.index(name) + 1 < len(eval_extra) else None
+
+    eval_limit = eval_flag("--limit")
+    n_images = eval_flag("--n-images") or n_images
+    max_q = eval_flag("--max-queries") or max_q
+    skip_blackbox = "--skip-blackbox" in eval_extra
+    skip_robustness = "--skip-robustness" in eval_extra
     fd_block, nes_pop = int(bb["fd"]["block_size"]), int(bb["nes"]["population"])
     parallel_blackbox = bool(profile.get("parallel_blackbox")) and device.type == "cuda"
 
@@ -358,8 +374,11 @@ def estimate(cfg, profile, device, models="resnet", quick=False):
                         + 3 * n_test * settings[attack] / inference["inference_ips"] + 0.02 * n_test * settings[attack])
         elif sid.startswith("evaluate/"):
             inference = per_arch[arch_of(sid.split("/", 1)[1])]["inference"]
-            passes = n_test * (1 + corruption_levels + n_settings * n_sources)
-            expected = passes / min(inference["inference_ips"], file_ips) + blackbox_seconds(inference) + 60
+            n_eval = min(n_test, 2 * eval_limit) if eval_limit else n_test         # --limit N = N images per class
+            groups = 0 if skip_robustness else corruption_levels + n_settings * n_sources
+            passes = n_eval * (1 + groups)                    # clean images once + every generated group
+            expected = (passes / min(inference["inference_ips"], file_ips)
+                        + (0 if skip_blackbox else blackbox_seconds(inference)) + 60)
         elif sid == "report":
             expected = 300
         else:

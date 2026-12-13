@@ -1,0 +1,13 @@
+{
+  "model_tag": "resnet50_advtrain",
+  "checkpoint_sha256": "b10967013b49c605559fa909d353cd7dd7a853e4afbcf4b5fd0c16450476c785",
+  "split": "test",
+  "adversarial_sources": [
+    "BIM/resnet50",
+    "FGSM/resnet50",
+    "MI_FGSM/resnet50",
+    "PGD/resnet50"
+  ],
+  "seconds": 341.0,
+  "finished": "2026-12-13T17:32:51"
+}

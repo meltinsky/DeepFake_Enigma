@@ -1,0 +1,65 @@
+model:
+  name: resnet50
+  pretrained: true
+  freeze_backbone: false
+  num_classes: 1
+  head_dropout: 0.3
+data:
+  train_root: Data/Raw_dat/rvf10k
+  image_size: 256
+  interpolation: bilinear
+  norm: imagenet
+  batch_size: 80
+  num_workers: 6
+  horizontal_flip: 0.5
+  color_jitter: 0.1
+  limit_per_class: 128
+train:
+  epochs: 1
+  time_limit_hours: 0.75
+  seed: 42
+  loss: bce_with_logits
+  optimizer: adamw
+  lr: 0.0001
+  weight_decay: 0.0001
+  scheduler:
+    name: plateau
+    factor: 0.5
+    patience: 2
+  amp: true
+  early_stopping:
+    patience: 4
+    min_delta: 0.002
+    loss_rel_delta: 0.01
+    min_epochs: 6
+    min_minutes: 10
+  amp_dtype: float16
+  cudnn_benchmark: true
+  channels_last: true
+output:
+  model_dir: C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma\Models\vram_test_bs80
+  results_dir: C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma\results\training\vram_test_bs80
+defense:
+  gaussian_augmentation:
+    enabled: false
+    sigmas_255:
+    - 1
+    - 2
+    - 4
+    - 8
+    probability: 0.5
+  adversarial_training:
+    enabled: false
+    attack: pgd
+    epsilon_255: 4
+    step_size_255: 1
+    iterations: 3
+    adv_ratio: 0.3
+  augmix:
+    enabled: false
+    severity: 3
+    mixture_width: 3
+    chain_depth: -1
+    alpha: 1.0
+    all_ops: false
+hardware_profile: rtx3060_6gb

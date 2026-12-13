@@ -3,11 +3,11 @@
 # Each setting is written to its own folder, so changing a value never overwrites earlier outputs.
 
 fgsm:
-  epsilons_255: [1, 2, 4, 8]
+  epsilons_255: [2, 4, 8]
 
 pgd:
   epsilons_255: [2, 4, 8]
-  iterations: [10, 20]
+  iterations: [10]
   step_size_255: 1
   random_start: true
 
@@ -30,8 +30,8 @@ mi_fgsm:
 # Settings shared by the three attacks (command-line flags override them):
 blackbox:
   epsilon_255: 8               # L-infinity budget of fd and nes; boundary reports how many of its examples fit in it
-  max_queries: 1000            # query budget PER IMAGE (every oracle call on one image counts, batched or not)
-  n_images: 100                # test images attacked per model (half fake, half real, fixed seed)
+  max_queries: 300             # query budget PER IMAGE (every oracle call on one image counts, batched or not)
+  n_images: 30                 # test images attacked per model (half fake, half real, fixed seed)
   query_batch_size: 25         # images per forward pass when an attack sends many queries at once
   seed: 42
 

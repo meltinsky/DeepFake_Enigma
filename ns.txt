@@ -1,0 +1,22 @@
+a parte de hacer que los modelos se entrenene en una grafica de 6gb,
+tambien quiero que se pueda entrenar en otras maquinas, en concreto en una nvidai l40s 48gb 64gb memoria ram 24 cores cpu.
+Y tambien quiero configuracion para un mac pro, no se cual es exactamente pero asume que es uno de los buenos, valia 3000 euros hace unos años
+
+Esto de lo digo para que ajustes los valores de los modelos para que se puedan entrenar bien es estas maquinas.
+
+
+Tambien, quiero que para cada modelo que se entrene, quiero que se entrene hasta que llegue a un plateau, cuando llega que pare.
+Si lleva mucho tiempo entrenando (mas de 2 horas) que termine automaticamente en el ultimo checkpoint. Haz que el plateau no sea muy estricto, 
+no quiero que termine de entrenar un modelo si solo lleva 5 min pero si lleva mucho que si que termine.
+
+A parte, quiero que me des una pipeline de entrenamiento y verificado de todos los modelos y ataques. Quiero ejecutar todo de una por la noche
+Asi que no quiero estar dandole al boton de entrenar cada uno manualmente. Si por lo que sea el programa crashea, quiero que al volver a dar al
+mismo boton haga resume desde el ultimo punto donde se entreno y que no vuelva a antrenarlo todo desde cero otra vez.
+
+Quiero que tambien sea robusto por si hace crash, que si ve que un modelo ha dado error que lo vuelva a intentar 3 veces y si no funciona que termine
+
+tambien, guarda registros para cada modelo de cuanto tarda loss, epochs etc...
+Tambien para cada modelo de evaluacion ataque corrupcion etc...
+
+Para la generacion de las imagenes corruptas, quiero que se generen todas para el dataset de cada uno.
+

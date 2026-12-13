@@ -1,0 +1,13 @@
+{
+  "model_tag": "resnet50_sanitized_labelflip_30",
+  "checkpoint_sha256": "e20ce06df862e690f9369142300d54fa779213fb6e825ce91a737eb22f240832",
+  "split": "test",
+  "adversarial_sources": [
+    "BIM/resnet50",
+    "FGSM/resnet50",
+    "MI_FGSM/resnet50",
+    "PGD/resnet50"
+  ],
+  "seconds": 204.8,
+  "finished": "2026-12-13T13:57:29"
+}

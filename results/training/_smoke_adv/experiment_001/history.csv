@@ -1,0 +1,2 @@
+epoch,lr,train_loss,train_acc,val_loss,val_acc,val_precision,val_recall,val_f1,val_roc_auc,epoch_seconds,train_seconds,val_seconds,elapsed_seconds,val_adv_loss,val_adv_acc,val_score
+1,2e-05,11.899713516235352,0.5,0.006119495257735252,1.0,1.0,1.0,1.0,1.0,100.2,64.2,36.0,100.2,13.408147811889648,0.03125,0.515625

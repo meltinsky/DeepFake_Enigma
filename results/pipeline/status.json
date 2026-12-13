@@ -1,0 +1,542 @@
+{
+ "updated": "2026-12-13T13:58:03",
+ "pipeline_started": "2026-12-13T13:15:38",
+ "profile": "rtx3060_6gb",
+ "current": null,
+ "counts": {
+  "done": 49,
+  "failed": 0,
+  "pending": 1,
+  "running": 0
+ },
+ "total_steps": 50,
+ "steps": [
+  {
+   "id": "setup/raw_manifest",
+   "kind": "setup",
+   "status": "done",
+   "seconds": null,
+   "attempts": 0,
+   "expected_s": 7
+  },
+  {
+   "id": "setup/split",
+   "kind": "setup",
+   "status": "done",
+   "seconds": null,
+   "attempts": 0,
+   "expected_s": 30
+  },
+  {
+   "id": "verify/smoke_training_resnet50",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 16.7,
+   "attempts": 1,
+   "expected_s": 180
+  },
+  {
+   "id": "verify/unit_tests",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 5.4,
+   "attempts": 1,
+   "expected_s": 60
+  },
+  {
+   "id": "data/poison_label_flipping_10_30",
+   "kind": "data",
+   "status": "done",
+   "seconds": 25.7,
+   "attempts": 1,
+   "expected_s": 440
+  },
+  {
+   "id": "data/poison_backdoor_5_10",
+   "kind": "data",
+   "status": "done",
+   "seconds": 63.8,
+   "attempts": 2,
+   "expected_s": 530
+  },
+  {
+   "id": "verify/poisoning",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 241.4,
+   "attempts": 1,
+   "expected_s": 600
+  },
+  {
+   "id": "data/corruption_gaussian",
+   "kind": "data",
+   "status": "done",
+   "seconds": 24.7,
+   "attempts": 1,
+   "expected_s": 291
+  },
+  {
+   "id": "data/corruption_gaussian_blur",
+   "kind": "data",
+   "status": "done",
+   "seconds": 12.7,
+   "attempts": 1,
+   "expected_s": 180
+  },
+  {
+   "id": "data/corruption_jpeg",
+   "kind": "data",
+   "status": "done",
+   "seconds": 7.9,
+   "attempts": 1,
+   "expected_s": 141
+  },
+  {
+   "id": "data/corruption_brightness",
+   "kind": "data",
+   "status": "done",
+   "seconds": 14.3,
+   "attempts": 1,
+   "expected_s": 164
+  },
+  {
+   "id": "data/corruption_contrast",
+   "kind": "data",
+   "status": "done",
+   "seconds": 20.9,
+   "attempts": 1,
+   "expected_s": 159
+  },
+  {
+   "id": "data/corruption_motion_blur",
+   "kind": "data",
+   "status": "done",
+   "seconds": 9.0,
+   "attempts": 1,
+   "expected_s": 157
+  },
+  {
+   "id": "data/corruption_occlusion",
+   "kind": "data",
+   "status": "done",
+   "seconds": 17.1,
+   "attempts": 1,
+   "expected_s": 179
+  },
+  {
+   "id": "verify/corruptions",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 306.0,
+   "attempts": 1,
+   "expected_s": 600
+  },
+  {
+   "id": "train/resnet50",
+   "kind": "train",
+   "status": "pending",
+   "seconds": 3676.5,
+   "attempts": 2,
+   "expected_s": 1202
+  },
+  {
+   "id": "train/resnet50_labelflip_10",
+   "kind": "train",
+   "status": "done",
+   "seconds": 3667.8,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_labelflip_30",
+   "kind": "train",
+   "status": "done",
+   "seconds": 1659.0,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_backdoor_5",
+   "kind": "train",
+   "status": "done",
+   "seconds": 3641.8,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_backdoor_10",
+   "kind": "train",
+   "status": "done",
+   "seconds": 2907.3,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_advtrain",
+   "kind": "train",
+   "status": "done",
+   "seconds": 4180.9,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_gaussaug",
+   "kind": "train",
+   "status": "done",
+   "seconds": 2669.0,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "train/resnet50_augmix",
+   "kind": "train",
+   "status": "done",
+   "seconds": 4185.0,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "sanitize/resnet50_backdoor_5",
+   "kind": "sanitize",
+   "status": "done",
+   "seconds": 53.4,
+   "attempts": 1,
+   "expected_s": 197
+  },
+  {
+   "id": "train/resnet50_sanitized_backdoor_5",
+   "kind": "train",
+   "status": "done",
+   "seconds": 3640.7,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "sanitize/resnet50_backdoor_10",
+   "kind": "sanitize",
+   "status": "done",
+   "seconds": 53.7,
+   "attempts": 1,
+   "expected_s": 197
+  },
+  {
+   "id": "train/resnet50_sanitized_backdoor_10",
+   "kind": "train",
+   "status": "done",
+   "seconds": 2855.1,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "sanitize/resnet50_labelflip_10",
+   "kind": "sanitize",
+   "status": "done",
+   "seconds": 57.0,
+   "attempts": 1,
+   "expected_s": 197
+  },
+  {
+   "id": "train/resnet50_sanitized_labelflip_10",
+   "kind": "train",
+   "status": "done",
+   "seconds": 4067.8,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "sanitize/resnet50_labelflip_30",
+   "kind": "sanitize",
+   "status": "done",
+   "seconds": 57.4,
+   "attempts": 1,
+   "expected_s": 197
+  },
+  {
+   "id": "train/resnet50_sanitized_labelflip_30",
+   "kind": "train",
+   "status": "done",
+   "seconds": 1805.3,
+   "attempts": 2,
+   "expected_s": 1080
+  },
+  {
+   "id": "attack/resnet50/fgsm",
+   "kind": "attack",
+   "status": "done",
+   "seconds": 150.5,
+   "attempts": 1,
+   "expected_s": 145
+  },
+  {
+   "id": "attack/resnet50/pgd",
+   "kind": "attack",
+   "status": "done",
+   "seconds": 362.0,
+   "attempts": 1,
+   "expected_s": 343
+  },
+  {
+   "id": "attack/resnet50/bim",
+   "kind": "attack",
+   "status": "done",
+   "seconds": 361.6,
+   "attempts": 1,
+   "expected_s": 343
+  },
+  {
+   "id": "attack/resnet50/mi_fgsm",
+   "kind": "attack",
+   "status": "done",
+   "seconds": 362.4,
+   "attempts": 1,
+   "expected_s": 343
+  },
+  {
+   "id": "verify/adversarial",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 210.4,
+   "attempts": 1,
+   "expected_s": 600
+  },
+  {
+   "id": "evaluate/resnet50",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 386.8,
+   "attempts": 2,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_labelflip_10",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 565.9,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_labelflip_30",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 388.2,
+   "attempts": 2,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_backdoor_5",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 567.2,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_backdoor_10",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 566.2,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_advtrain",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 579.8,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_gaussaug",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 598.5,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_augmix",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 571.1,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_sanitized_backdoor_5",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 569.0,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_sanitized_backdoor_10",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 569.7,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_sanitized_labelflip_10",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 570.7,
+   "attempts": 3,
+   "expected_s": 108
+  },
+  {
+   "id": "evaluate/resnet50_sanitized_labelflip_30",
+   "kind": "evaluate",
+   "status": "done",
+   "seconds": 394.8,
+   "attempts": 2,
+   "expected_s": 108
+  },
+  {
+   "id": "report",
+   "kind": "report",
+   "status": "done",
+   "seconds": 58.5,
+   "attempts": 2,
+   "expected_s": 300
+  },
+  {
+   "id": "verify/raw_manifest",
+   "kind": "verify",
+   "status": "done",
+   "seconds": 8.9,
+   "attempts": 1,
+   "expected_s": 7
+  }
+ ],
+ "training": [
+  {
+   "run": "resnet50",
+   "status": "running",
+   "stop_reason": null,
+   "epoch": 15,
+   "elapsed_s": 3662.0,
+   "limit_h": 1.76736,
+   "val_acc": 0.994,
+   "val_loss": 0.017042672475179037
+  },
+  {
+   "run": "resnet50_labelflip_10",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 14,
+   "elapsed_s": 3635.8,
+   "limit_h": 1.10642,
+   "val_acc": 0.964,
+   "val_loss": 0.08915376790364583
+  },
+  {
+   "run": "resnet50_labelflip_30",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 6,
+   "elapsed_s": 1630.4,
+   "limit_h": 1.10683,
+   "val_acc": 0.756,
+   "val_loss": 0.5298788248697917
+  },
+  {
+   "run": "resnet50_backdoor_5",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 14,
+   "elapsed_s": 3611.9,
+   "limit_h": 1.10672,
+   "val_acc": 0.99,
+   "val_loss": 0.026293017069498697
+  },
+  {
+   "run": "resnet50_backdoor_10",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 11,
+   "elapsed_s": 2876.3,
+   "limit_h": 1.10772,
+   "val_acc": 0.9926666666666667,
+   "val_loss": 0.017977372487386067
+  },
+  {
+   "run": "resnet50_advtrain",
+   "status": "completed",
+   "stop_reason": "time_limit",
+   "epoch": 14,
+   "elapsed_s": 4152.3,
+   "limit_h": 1.07797,
+   "val_acc": 0.9993333333333333,
+   "val_loss": 0.005474359512329102
+  },
+  {
+   "run": "resnet50_gaussaug",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 10,
+   "elapsed_s": 2638.5,
+   "limit_h": 1.106,
+   "val_acc": 0.9953333333333333,
+   "val_loss": 0.012335995992024739
+  },
+  {
+   "run": "resnet50_augmix",
+   "status": "completed",
+   "stop_reason": "time_limit",
+   "epoch": 16,
+   "elapsed_s": 4153.9,
+   "limit_h": 1.10647,
+   "val_acc": 0.9973333333333333,
+   "val_loss": 0.0087914187113444
+  },
+  {
+   "run": "resnet50_sanitized_backdoor_5",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 14,
+   "elapsed_s": 3611.8,
+   "limit_h": 1.10506,
+   "val_acc": 0.9906666666666667,
+   "val_loss": 0.031276089986165365
+  },
+  {
+   "run": "resnet50_sanitized_backdoor_10",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 12,
+   "elapsed_s": 2828.2,
+   "limit_h": 1.07208,
+   "val_acc": 0.994,
+   "val_loss": 0.013509290059407552
+  },
+  {
+   "run": "resnet50_sanitized_labelflip_10",
+   "status": "completed",
+   "stop_reason": "time_limit",
+   "epoch": 20,
+   "elapsed_s": 4039.3,
+   "limit_h": 1.08458,
+   "val_acc": 0.9813333333333333,
+   "val_loss": 0.046008168538411456
+  },
+  {
+   "run": "resnet50_sanitized_labelflip_30",
+   "status": "completed",
+   "stop_reason": "plateau",
+   "epoch": 11,
+   "elapsed_s": 1777.4,
+   "limit_h": 1.05097,
+   "val_acc": 0.8693333333333333,
+   "val_loss": 0.34038639322916664
+  }
+ ],
+ "estimate_available": true,
+ "eta_seconds": 0,
+ "eta_time": "2026-12-13T13:58",
+ "failures": [],
+ "log_tail": []
+}

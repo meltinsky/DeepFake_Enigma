@@ -1,0 +1,63 @@
+(deepfake-enigma-gpu) PS C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma> python -m src.evaluation.evaluate --model resnet50 --checkpoint Models/resnet50_advtrain/best.pth --model-tag resnet50_advtrain
+Model: resnet50_advtrain (resnet50) | checkpoint sha256 b10967013b49... | profile rtx3060_6gb (NVIDIA GeForce RTX 3060 Laptop GPU, 6 GB) | batch size 16 | split: test
+Clean test: accuracy 0.9987 | precision 0.9987 | recall 0.9987 | F1 0.9987 | ROC-AUC 0.9999928888888889                                            
+transfer   BIM               src=resnet50         eps_2_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.4847                
+transfer   BIM               src=resnet50         eps_4_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.5000
+transfer   BIM               src=resnet50         eps_8_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Brightness        src=-                factor_0_6                           test   n=1500  clean=0.9987 perturbed=0.9927
+corruption Brightness        src=-                factor_0_8                           test   n=1500  clean=0.9987 perturbed=0.9987
+corruption Brightness        src=-                factor_1_2                           test   n=1500  clean=0.9987 perturbed=0.9933
+corruption Brightness        src=-                factor_1_4                           test   n=1500  clean=0.9987 perturbed=0.9873
+corruption Contrast          src=-                factor_0_6                           test   n=1500  clean=0.9987 perturbed=0.9947
+corruption Contrast          src=-                factor_0_8                           test   n=1500  clean=0.9987 perturbed=0.9980
+corruption Contrast          src=-                factor_1_2                           test   n=1500  clean=0.9987 perturbed=0.9973
+corruption Contrast          src=-                factor_1_4                           test   n=1500  clean=0.9987 perturbed=0.9880
+transfer   FGSM              src=resnet50         eps_2_255                            test   n=1500  clean=0.9987 perturbed=0.5000
+transfer   FGSM              src=resnet50         eps_4_255                            test   n=1500  clean=0.9987 perturbed=0.5000
+transfer   FGSM              src=resnet50         eps_8_255                            test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Gaussian          src=-                sigma_16_255                         test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Gaussian          src=-                sigma_1_255                          test   n=1500  clean=0.9987 perturbed=0.9960
+corruption Gaussian          src=-                sigma_2_255                          test   n=1500  clean=0.9987 perturbed=0.5080
+corruption Gaussian          src=-                sigma_32_255                         test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Gaussian          src=-                sigma_4_255                          test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Gaussian          src=-                sigma_8_255                          test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Gaussian_Blur     src=-                kernel_3                             test   n=1500  clean=0.9987 perturbed=0.8473
+corruption Gaussian_Blur     src=-                kernel_5                             test   n=1500  clean=0.9987 perturbed=0.5733
+corruption Gaussian_Blur     src=-                kernel_7                             test   n=1500  clean=0.9987 perturbed=0.5060
+corruption JPEG_Compression  src=-                quality_30                           test   n=1500  clean=0.9987 perturbed=0.6993
+corruption JPEG_Compression  src=-                quality_50                           test   n=1500  clean=0.9987 perturbed=0.6733
+corruption JPEG_Compression  src=-                quality_70                           test   n=1500  clean=0.9987 perturbed=0.6813
+corruption JPEG_Compression  src=-                quality_90                           test   n=1500  clean=0.9987 perturbed=0.9433
+transfer   MI_FGSM           src=resnet50         eps_2_255_iter_10_step_1_255_mu_1    test   n=1500  clean=0.9987 perturbed=0.4993
+transfer   MI_FGSM           src=resnet50         eps_4_255_iter_10_step_1_255_mu_1    test   n=1500  clean=0.9987 perturbed=0.5000
+transfer   MI_FGSM           src=resnet50         eps_8_255_iter_10_step_1_255_mu_1    test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Motion_Blur       src=-                kernel_15                            test   n=1500  clean=0.9987 perturbed=0.5000
+corruption Motion_Blur       src=-                kernel_5                             test   n=1500  clean=0.9987 perturbed=0.6327
+corruption Motion_Blur       src=-                kernel_9                             test   n=1500  clean=0.9987 perturbed=0.5133
+corruption Occlusion         src=-                area_10                              test   n=1500  clean=0.9987 perturbed=0.9853
+corruption Occlusion         src=-                area_20                              test   n=1500  clean=0.9987 perturbed=0.9400
+corruption Occlusion         src=-                area_5                               test   n=1500  clean=0.9987 perturbed=0.9933
+transfer   PGD               src=resnet50         eps_2_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.4700
+transfer   PGD               src=resnet50         eps_4_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.5000
+transfer   PGD               src=resnet50         eps_8_255_iter_10_step_1_255         test   n=1500  clean=0.9987 perturbed=0.5000
+======================================================================
+BLACK-BOX ATTACKS
+======================================================================
+Model: resnet50_advtrain | checkpoint sha256 b10967013b49... | device: cuda
+Images: 30 test images (of 1,500) | budget 300 queries/image | epsilon 8/255 | query batch 25
+Running the attacks in parallel threads (the per-attack times in the log include the contention).
+
+FD (score-based) -> C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma\Data\Blackbox_dat\Finite_Differences\resnet50_advtrain\eps_8_255_q_300
+
+NES (score-based) -> C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma\Data\Blackbox_dat\NES\resnet50_advtrain\eps_8_255_q_300
+
+Boundary (label-based) -> C:\Eric Uni\4r\1 semestres\Advanced_ML\Project_Github\DeepFake_Enigma\Data\Blackbox_dat\Boundary_Attack\resnet50_advtrain\eps_8_255_q_300
+
+  FD: attacked now: 30 | cached: 0 | clean acc 1.000000 | adversarial acc 0.833333 | success rate 0.166667 | mean queries 295.70 | mean time 1.153933 s
+
+  NES: attacked now: 30 | cached: 0 | clean acc 1.000000 | adversarial acc 0.500000 | success rate 0.500000 | mean queries 171.10 | mean time 1.182167 s
+
+  Boundary: attacked now: 30 | cached: 0 | clean acc 1.000000 | adversarial acc 0.000000 | success rate 1.000000 | mean queries 299.00 | mean time 3.037533 s
+backdoor   target=real ASR=0.001333 (clean baseline 0.001333) triggered acc=0.998667                                                               
+W1213 17:32:51.638000 28164 site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+Efficiency: 23.51 M parameters, 2.291 ms/image (fp32, batch 16)

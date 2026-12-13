@@ -1,0 +1,167 @@
+{
+  "experiment": "experiment_001",
+  "model": "resnet50",
+  "seed": 42,
+  "device": "cuda",
+  "hardware_profile": "rtx3060_6gb",
+  "torch_version": "2.11.0+cu128",
+  "python_version": "3.10.22",
+  "started": "2026-12-13T08:12:45",
+  "finished": "2026-12-13T08:39:13",
+  "epochs_completed": 11,
+  "stopped_early": true,
+  "stop_reason": "plateau",
+  "training_seconds": 2876.3,
+  "class_to_idx": {
+    "fake": 0,
+    "real": 1
+  },
+  "train_samples": 7000,
+  "val_samples": 1500,
+  "best_epoch": 7,
+  "best_val_acc": 0.994,
+  "best_val_metrics": {
+    "accuracy": 0.994,
+    "precision": 0.9920318725099602,
+    "recall": 0.996,
+    "f1": 0.9940119760479041,
+    "roc_auc": 0.9999199999999999,
+    "confusion_matrix": [
+      [
+        744,
+        6
+      ],
+      [
+        3,
+        747
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 0.9959839357429718,
+        "recall": 0.992,
+        "f1": 0.9939879759519038,
+        "support": 750
+      },
+      "real": {
+        "precision": 0.9920318725099602,
+        "recall": 0.996,
+        "f1": 0.9940119760479041,
+        "support": 750
+      }
+    }
+  },
+  "last_val_metrics": {
+    "accuracy": 0.9926666666666667,
+    "precision": 0.9868247694334651,
+    "recall": 0.9986666666666667,
+    "f1": 0.9927104042412194,
+    "roc_auc": 0.9999075555555554,
+    "confusion_matrix": [
+      [
+        740,
+        10
+      ],
+      [
+        1,
+        749
+      ]
+    ],
+    "per_class": {
+      "fake": {
+        "precision": 0.9986504723346828,
+        "recall": 0.9866666666666667,
+        "f1": 0.9926224010731053,
+        "support": 750
+      },
+      "real": {
+        "precision": 0.9868247694334651,
+        "recall": 0.9986666666666667,
+        "f1": 0.9927104042412194,
+        "support": 750
+      }
+    }
+  },
+  "checkpoints": {
+    "best": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_backdoor_10\\best.pth",
+    "last": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_backdoor_10\\last.pth"
+  },
+  "config": {
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "freeze_backbone": false,
+      "num_classes": 1,
+      "head_dropout": 0.3
+    },
+    "data": {
+      "train_root": "Data\\Poisoned_dat\\Backdoor\\rate_10",
+      "image_size": 256,
+      "interpolation": "bilinear",
+      "norm": "imagenet",
+      "batch_size": 64,
+      "num_workers": 6,
+      "horizontal_flip": 0.0,
+      "color_jitter": 0.0,
+      "limit_per_class": null
+    },
+    "train": {
+      "epochs": 100,
+      "time_limit_hours": 1.10772,
+      "early_stopping": {
+        "patience": 4,
+        "min_delta": 0.002,
+        "loss_rel_delta": 0.01,
+        "min_epochs": 6,
+        "min_minutes": 10
+      },
+      "seed": 42,
+      "loss": "bce_with_logits",
+      "optimizer": "adamw",
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "scheduler": {
+        "name": "plateau",
+        "factor": 0.5,
+        "patience": 2
+      },
+      "amp": true,
+      "amp_dtype": "float16",
+      "cudnn_benchmark": true,
+      "channels_last": true
+    },
+    "output": {
+      "model_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_backdoor_10",
+      "results_dir": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\results\\training\\resnet50_backdoor_10"
+    },
+    "defense": {
+      "gaussian_augmentation": {
+        "enabled": false,
+        "sigmas_255": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "probability": 0.5
+      },
+      "adversarial_training": {
+        "enabled": false,
+        "attack": "pgd",
+        "epsilon_255": 4,
+        "step_size_255": 1,
+        "iterations": 3,
+        "adv_ratio": 0.3
+      },
+      "augmix": {
+        "enabled": false,
+        "severity": 3,
+        "mixture_width": 3,
+        "chain_depth": -1,
+        "alpha": 1.0,
+        "all_ops": false
+      }
+    },
+    "hardware_profile": "rtx3060_6gb"
+  }
+}

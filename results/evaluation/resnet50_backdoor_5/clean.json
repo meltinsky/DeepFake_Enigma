@@ -1,0 +1,39 @@
+{
+  "model_tag": "resnet50_backdoor_5",
+  "architecture": "resnet50",
+  "checkpoint": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_backdoor_5\\best.pth",
+  "checkpoint_sha256": "8f8b8c9faa9065d2aea40035b06572d03aed00bd7e08edfb5f9e2e4b77aa90f9",
+  "split": "test",
+  "n": 500,
+  "image_size": 256,
+  "evaluated": "2026-12-13T13:26:48",
+  "accuracy": 0.998,
+  "precision": 1.0,
+  "recall": 0.996,
+  "f1": 0.9979959919839679,
+  "roc_auc": 1.0,
+  "confusion_matrix": [
+    [
+      250,
+      0
+    ],
+    [
+      1,
+      249
+    ]
+  ],
+  "per_class": {
+    "fake": {
+      "precision": 0.9960159362549801,
+      "recall": 1.0,
+      "f1": 0.998003992015968,
+      "support": 250
+    },
+    "real": {
+      "precision": 1.0,
+      "recall": 0.996,
+      "f1": 0.9979959919839679,
+      "support": 250
+    }
+  }
+}

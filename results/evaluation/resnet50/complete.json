@@ -1,0 +1,13 @@
+{
+  "model_tag": "resnet50",
+  "checkpoint_sha256": "61d76ce8b0b2aade3166cb6d893d0edb5661cd85048f2f4f119a2fee10f72907",
+  "split": "test",
+  "adversarial_sources": [
+    "BIM/resnet50",
+    "FGSM/resnet50",
+    "MI_FGSM/resnet50",
+    "PGD/resnet50"
+  ],
+  "seconds": 200.5,
+  "finished": "2026-12-13T13:19:04"
+}

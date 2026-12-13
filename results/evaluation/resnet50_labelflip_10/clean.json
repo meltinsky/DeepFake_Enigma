@@ -1,0 +1,39 @@
+{
+  "model_tag": "resnet50_labelflip_10",
+  "architecture": "resnet50",
+  "checkpoint": "C:\\Eric Uni\\4r\\1 semestres\\Advanced_ML\\Project_Github\\DeepFake_Enigma\\Models\\resnet50_labelflip_10\\best.pth",
+  "checkpoint_sha256": "f90cd08a190e32dea3aba5bdf15063bf7b4753660781fae69e32e345fad27037",
+  "split": "test",
+  "n": 500,
+  "image_size": 256,
+  "evaluated": "2026-12-13T13:19:48",
+  "accuracy": 0.984,
+  "precision": 0.991869918699187,
+  "recall": 0.976,
+  "f1": 0.9838709677419355,
+  "roc_auc": 0.996032,
+  "confusion_matrix": [
+    [
+      248,
+      2
+    ],
+    [
+      6,
+      244
+    ]
+  ],
+  "per_class": {
+    "fake": {
+      "precision": 0.9763779527559056,
+      "recall": 0.992,
+      "f1": 0.9841269841269841,
+      "support": 250
+    },
+    "real": {
+      "precision": 0.991869918699187,
+      "recall": 0.976,
+      "f1": 0.9838709677419355,
+      "support": 250
+    }
+  }
+}
